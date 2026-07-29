@@ -48,12 +48,10 @@ function normalizeApiService(s) {
 export default function ServicesPage() {
   const [apiItems, setApiItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [banner, setBanner] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setBanner(null);
 
     api
       .get("/services")
@@ -62,31 +60,11 @@ export default function ServicesPage() {
         const active = raw.filter((s) => s.isActive !== false);
         if (!cancelled) {
           setApiItems(active);
-          setBanner(null);
         }
       })
-      .catch((e) => {
-        if (cancelled) return;
-        setApiItems([]);
-        const status = e.response?.status;
-        if (status === 401) {
-          setBanner({
-            type: "info",
-            text: "Showing our standard offerings below. Sign in via Admin to load your live service catalog from the API.",
-          });
-        } else if (!e.response) {
-          setBanner({
-            type: "error",
-            text: "Network error. Showing default services below.",
-          });
-        } else {
-          setBanner({
-            type: "error",
-            text:
-              e.response?.data?.error ||
-              e.message ||
-              "Could not reach the server. Showing default services below.",
-          });
+      .catch(() => {
+        if (!cancelled) {
+          setApiItems([]);
         }
       })
       .finally(() => {
@@ -98,10 +76,10 @@ export default function ServicesPage() {
     };
   }, []);
 
-  const fromApi = apiItems.length > 0;
-  const displayItems = fromApi
-    ? apiItems.map(normalizeApiService)
-    : DEFAULT_SERVICES.map((d) => ({ ...d, fromApi: false }));
+  const displayItems =
+    apiItems.length > 0
+      ? apiItems.map(normalizeApiService)
+      : DEFAULT_SERVICES;
 
   return (
     <div className="services-page">
@@ -117,21 +95,6 @@ export default function ServicesPage() {
       </header>
 
       <div className="services-body">
-        {banner && (
-          <p
-            className={`services-banner services-banner--${banner.type === "info" ? "info" : "error"}`}
-            role="status"
-          >
-            {banner.text}
-          </p>
-        )}
-
-        {fromApi && (
-          <p className="services-banner services-banner--info" role="status">
-            Service list synced from your catalog (active entries only).
-          </p>
-        )}
-
         {loading && (
           <ul className="services-grid">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -147,9 +110,6 @@ export default function ServicesPage() {
             {displayItems.map((item) => (
               <li key={item.id}>
                 <article className="service-card">
-                  {item.fromApi === false && (
-                    <p className="service-card__badge">Core offering</p>
-                  )}
                   <h3 className="service-card__title">{item.title}</h3>
                   <p className="service-card__desc">{item.description}</p>
                 </article>

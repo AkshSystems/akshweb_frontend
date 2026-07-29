@@ -63,18 +63,7 @@ export default function BlogsPage() {
       .catch((e) => {
         if (!cancelled) {
           setItems([]);
-          const status = e.response?.status;
-          if (status === 401) {
-            setError(
-              "Sign in via Admin to load posts from the API, or add a public read route on the server."
-            );
-          } else if (!e.response) {
-            setError("Network error. Check that the API is running.");
-          } else {
-            setError(
-              e.response?.data?.error || e.message || "Failed to load blogs."
-            );
-          }
+          setError("Unable to load blog posts at this time.");
         }
       })
       .finally(() => {
@@ -93,8 +82,7 @@ export default function BlogsPage() {
           <p className="blogs-hero__label">Aksh Systems</p>
           <h1 className="blogs-hero__title">Blogs</h1>
           <p className="blogs-hero__lead">
-            Articles, product notes, and perspectives from our team—served from
-            your live catalog when you are authenticated.
+            Articles, tech insights, and architectural perspectives from the Aksh Systems engineering team.
           </p>
         </div>
       </header>
@@ -121,7 +109,7 @@ export default function BlogsPage() {
 
         {!loading && !error && items.length === 0 && (
           <p className="blogs-banner blogs-banner--info">
-            No posts yet. Create entries in your admin tools or seed the database.
+            No published articles at this time. Check back soon!
           </p>
         )}
 
