@@ -38,7 +38,7 @@ const DEFAULT_SERVICES = [
 
 function normalizeApiService(s) {
   return {
-    id: s._id,
+    id: s._id || s.id || s.slug || s.title,
     title: s.title,
     description: s.description || s.summary || "",
     fromApi: true,
@@ -86,10 +86,9 @@ export default function ServicesPage() {
       <header className="services-hero">
         <div className="services-hero__inner">
           <p className="services-hero__label">Aksh Systems</p>
-          <h1 className="services-hero__title">Services</h1>
+          <h1 className="services-hero__title">Solutions built for your business</h1>
           <p className="services-hero__lead">
-            Engineering, cloud, and security capabilities aligned to how your
-            organization ships software and serves customers.
+            Whether you need a new website, a custom business application, or a reliable cloud foundation, we can help you plan and build it.
           </p>
         </div>
       </header>
@@ -112,6 +111,7 @@ export default function ServicesPage() {
                 <article className="service-card">
                   <h3 className="service-card__title">{item.title}</h3>
                   <p className="service-card__desc">{item.description}</p>
+                  <Link to={`/contact?subject=${encodeURIComponent(`Enquiry: ${item.title}`)}`} className="link">Discuss this service →</Link>
                 </article>
               </li>
             ))}

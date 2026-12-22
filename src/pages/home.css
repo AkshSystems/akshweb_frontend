@@ -572,3 +572,11 @@
   color: var(--text-muted);
   font-size: 0.85rem;
 }
+
+/* Client-first homepage refinements */
+.home-hero__eyebrow { color: #ff7777; font-size: .78rem; font-weight: 750; letter-spacing: .16em; margin: 0 0 1.1rem; }
+.home-hero__reassurance { margin: 1.5rem 0 0; color: #b9bacb; font-size: .88rem; line-height: 1.7; }
+.home-hero__actions-new .btn { text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: .55rem; }
+.home-hero__scroll { text-decoration: none; }
+@media (max-width: 1023px) { .home-hero__reassurance { margin-left: auto; margin-right: auto; } }
+@media (max-width: 767px) { .home-hero__eyebrow { font-size: .68rem; } .home-hero__scroll { display: none; } }

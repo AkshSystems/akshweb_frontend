@@ -59,8 +59,8 @@ export function Navbar() {
         </nav>
 
         <div className="navbar__desktop-cta">
-          <NavLink to="/contact" className="btn btn--primary btn--sm navbar__cta">
-            Get Started
+          <NavLink to="/contact?subject=Project%20consultation" className="btn btn--primary btn--sm navbar__cta">
+            Discuss a Project
           </NavLink>
         </div>
 
@@ -99,8 +99,8 @@ export function Navbar() {
               {label}
             </NavLink>
           ))}
-          <NavLink to="/contact" className="btn btn--primary btn--sm" style={{ marginTop: '2rem' }} onClick={closeMenu}>
-            Get Started
+          <NavLink to="/contact?subject=Project%20consultation" className="btn btn--primary btn--sm" style={{ marginTop: '2rem' }} onClick={closeMenu}>
+            Discuss a Project
           </NavLink>
         </div>
       </nav>
