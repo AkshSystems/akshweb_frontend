@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
+import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
 import "./contact.css";
 
 const initialForm = { name: "", email: "", phone: "", subject: "", message: "" };
@@ -30,22 +31,11 @@ export default function ContactPage() {
     setSubmitting(true);
     setStatus(null);
     try {
-      await api.post("/contacts", {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        ...(form.phone.trim()   ? { phone:   form.phone.trim()   } : {}),
-        ...(form.subject.trim() ? { subject: form.subject.trim() } : {}),
-        message: form.message.trim(),
-      });
-      setStatus({ type: "ok", text: "Thank you! Your message was sent. We will get back to you soon." });
+      const saved = await submitContact(api, form);
+      setStatus({ type: "ok", text: contactSuccessMessage(saved) });
       setForm({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) });
     } catch (err) {
-      const msg =
-        err.response?.data?.error ||
-        err.response?.data?.details?.[0]?.msg ||
-        err.message ||
-        "Something went wrong. Please try again.";
-      setStatus({ type: "err", text: msg });
+      setStatus({ type: "err", text: contactErrorMessage(err) });
     } finally {
       setSubmitting(false);
     }

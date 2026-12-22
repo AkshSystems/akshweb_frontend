@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "../../services/api.js";
-import { submitContact, contactErrorMessage } from "../../services/contact.js";
+import { submitContact, contactErrorMessage, contactSuccessMessage } from "../../services/contact.js";
 
 const initialForm = { name: "", email: "", message: "" };
 
@@ -17,8 +17,8 @@ export function ContactHighlightSection() {
     setLoading(true);
     setError(null);
     try {
-      await submitContact(api, form);
-      setSuccess(true);
+      const saved = await submitContact(api, form);
+      setSuccess(contactSuccessMessage(saved));
       setForm(initialForm);
       setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
@@ -127,8 +127,8 @@ export function ContactHighlightSection() {
                   style={{ textAlign: 'center', padding: '2rem' }}
                 >
                   <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>✨</div>
-                  <h3 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '1rem', color: '#fff' }}>Message Received</h3>
-                  <p style={{ color: 'var(--text-muted)' }}>Thank you for getting in touch. Our team will reach out shortly.</p>
+                  <h3 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '1rem', color: '#fff' }}>Enquiry received</h3>
+                  <p style={{ color: 'var(--text-muted)' }}>{success}</p>
                 </motion.div>
               ) : (
                 <motion.form

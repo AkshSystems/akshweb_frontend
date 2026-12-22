@@ -40,3 +40,10 @@ test("only the public contact POST gets the extended timeout", () => {
   assert.equal(isContactSubmission({ method: "post", url: "/contacts/abc/reply" }), false);
   assert.equal(isContactSubmission(undefined), false);
 });
+
+test("saved enquiry status distinguishes SMTP acceptance from failure", async () => {
+  const { contactSuccessMessage } = await import("../src/services/contact.js");
+  assert.match(contactSuccessMessage({emailDelivery:{customer:"accepted"}}), /submitted to our mail server/);
+  assert.match(contactSuccessMessage({emailDelivery:{customer:"failed"}}), /could not send a confirmation email/);
+  assert.match(contactSuccessMessage({}), /enquiry has been saved/);
+});

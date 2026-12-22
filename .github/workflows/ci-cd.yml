@@ -1,0 +1,88 @@
+name: AkshWeb CI/CD
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Verify Docker configuration
+        run: |
+          cp backend/.env.example backend/.env
+          SITE_DOMAIN=preview.example.com docker compose --env-file .env.example config --quiet
+          rm backend/.env
+      - name: Verify production image builds
+        run: docker build -t akshweb:ci .
+
+  # Keep deployment opt-in; Hobby is not a commercial Vercel plan.
+  deploy-vercel:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_TARGET == 'vercel'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: akshweb-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx --yes vercel@48 pull --yes --environment=production --token "$VERCEL_TOKEN"
+      - run: npx --yes vercel@48 build --prod --token "$VERCEL_TOKEN"
+      - run: npx --yes vercel@48 deploy --prebuilt --prod --token "$VERCEL_TOKEN"
+
+  deploy-vm:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_TARGET == 'vm'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: akshweb-production
+      cancel-in-progress: false
+    env:
+      SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      EXPECTED_SHA: ${{ github.sha }}
+    steps:
+      - name: Deploy verified commit over SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" bash -s -- "$EXPECTED_SHA" <<'REMOTE'
+          set -euo pipefail
+          cd "$HOME/akshweb_frontend"
+          git fetch origin main
+          # Do not deploy a different commit from the one CI verified.
+          git merge --ff-only "$1"
+          test "$(git rev-parse HEAD)" = "$1"
+          docker compose up -d --build --wait
+          docker compose exec -T web node -e "fetch('http://127.0.0.1:3001/api/ready').then(async r=>{const x=await r.json();if(!r.ok||x.database!=='reachable'||!x.email?.configured)process.exit(1)}).catch(()=>process.exit(1))"
+          REMOTE
