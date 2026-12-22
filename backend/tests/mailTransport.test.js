@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMailer, mailConfigurationError } from "../src/utils/mailTransport.js";
+import { createMailer, mailConfigurationError, smtpErrorDetails } from "../src/utils/mailTransport.js";
 import { readMailConfig } from "../src/config.js";
 
 const mail = { provider: "smtp", host: "smtp.example.com", user: "mailbox@example.com",
@@ -96,3 +96,24 @@ test("auth failures have specific safe error message", async () => {
   assert.doesNotMatch(result.error, /secret response/);
 });
 
+
+test("SMTP diagnostics include safe numeric codes and command without sensitive text", async () => {
+  const error = Object.assign(new Error("secret password"), {
+    code: "EAUTH", responseCode: 535, command: "AUTH PLAIN",
+    response: "535 5.7.8 Authentication failed for private@example.com secret password",
+  });
+  const safe = smtpErrorDetails(error);
+  assert.deepEqual(safe, { code: "EAUTH", responseCode: 535, command: "AUTH PLAIN", enhancedStatus: "5.7.8", hint: "credentials_or_provider_policy_rejected" });
+  const logs = [];
+  const send = createMailer({ mail, logger: {log() {}, error(...args) { logs.push(args); }},
+    createTransport: () => ({ sendMail: async () => { throw error; } }) });
+  const result = await send(input);
+  assert.equal(result.success, false);
+  assert.deepEqual(logs[0][1].responseCode, 535);
+  assert.doesNotMatch(JSON.stringify(logs), /private@example.com|secret password/);
+  assert.doesNotMatch(JSON.stringify(result), /private@example.com|secret password/);
+});
+
+test("unexpected codes and command arguments are not logged", () => {
+  assert.deepEqual(smtpErrorDetails({ code: "secret", command: "AUTH PLAIN abc123", response: "private@example.com" }), { code: "UNKNOWN" });
+});
