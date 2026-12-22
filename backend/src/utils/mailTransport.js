@@ -11,7 +11,25 @@ export function mailConfigurationError(mail) {
   if ((mail.port === 465 && !mail.secure) || (mail.port === 587 && mail.secure)) {
     return "SMTP TLS settings do not match the port: 465 requires secure=true, 587 requires secure=false.";
   }
+  if (mail.authMethod && !["LOGIN", "PLAIN"].includes(mail.authMethod)) {
+    return "MAIL_AUTH_METHOD must be LOGIN, PLAIN, or unset for automatic selection.";
+  }
   return null;
+}
+
+// Share options between the production sender and the no-send verification script.
+export function smtpTransportOptions(mail) {
+  return {
+    host: mail.host,
+    port: mail.port,
+    secure: mail.secure,
+    requireTLS: !mail.secure,
+    auth: { user: mail.user, pass: mail.pass },
+    ...(mail.authMethod ? { authMethod: mail.authMethod } : {}),
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+  };
 }
 
 // Keep SMTP diagnostics useful without exposing raw SMTP text or commands with arguments.
@@ -52,16 +70,7 @@ export function createMailer({ mail, createTransport, logger = console }) {
     const problem = mailConfigurationError(mail);
     if (problem) return fail(problem);
     try {
-      transporter ||= createTransport({
-        host: mail.host,
-        port: mail.port,
-        secure: mail.secure,
-        requireTLS: !mail.secure,
-        auth: { user: mail.user, pass: mail.pass },
-        connectionTimeout: 10_000,
-        greetingTimeout: 10_000,
-        socketTimeout: 20_000,
-      });
+      transporter ||= createTransport(smtpTransportOptions(mail));
       const resolvedReplyTo = replyTo || mail.replyTo;
       const info = await transporter.sendMail({
         from: { name: mail.fromName || "Aksh Systems", address: mail.fromAddress },

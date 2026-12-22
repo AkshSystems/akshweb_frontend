@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createMailer, mailConfigurationError, smtpErrorDetails } from "../src/utils/mailTransport.js";
+import { createMailer, mailConfigurationError, smtpErrorDetails, smtpTransportOptions } from "../src/utils/mailTransport.js";
 import { readMailConfig } from "../src/config.js";
 
 const mail = { provider: "smtp", host: "smtp.example.com", user: "mailbox@example.com",
@@ -116,4 +116,35 @@ test("SMTP diagnostics include safe numeric codes and command without sensitive 
 
 test("unexpected codes and command arguments are not logged", () => {
   assert.deepEqual(smtpErrorDetails({ code: "secret", command: "AUTH PLAIN abc123", response: "private@example.com" }), { code: "UNKNOWN" });
+});
+
+test("explicit SMTP LOGIN uses TLS and one authentication attempt without changing the password", async () => {
+  const settings = readMailConfig({ MAIL_HOST: "smtpout.secureserver.net", MAIL_PORT: "465",
+    MAIL_USER: " mailbox@example.com ", MAIL_PASS: " exact password ",
+    MAIL_FROM_ADDRESS: "mailbox@example.com", MAIL_AUTH_METHOD: " login " });
+  const options = smtpTransportOptions(settings);
+  assert.equal(settings.user, "mailbox@example.com");
+  assert.equal(options.auth.pass, " exact password ");
+  assert.equal(options.authMethod, "LOGIN");
+  assert.equal(options.secure, true);
+  assert.equal(options.requireTLS, false);
+  assert.equal("authMethod" in smtpTransportOptions(mail), false);
+  let attempts = 0;
+  const send = createMailer({ mail: settings, logger, createTransport: opts => {
+    assert.equal(opts.authMethod, "LOGIN");
+    return { sendMail: async () => {
+      attempts++;
+      throw Object.assign(new Error("rejected"), {code: "EAUTH", responseCode: 535, command: "AUTH LOGIN"});
+    }};
+  }});
+  assert.equal((await send(input)).success, false);
+  assert.equal(attempts, 1);
+  assert.match(mailConfigurationError({...settings, authMethod:"unsupported"}), /MAIL_AUTH_METHOD/);
+});
+
+test("STARTTLS is still mandatory when selecting an authentication method", () => {
+  const options = smtpTransportOptions({...mail, port: 587, secure: false, authMethod: "LOGIN"});
+  assert.equal(options.requireTLS, true);
+  assert.equal(options.secure, false);
+  assert.equal(options.authMethod, "LOGIN");
 });
