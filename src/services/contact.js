@@ -1,6 +1,18 @@
 // A sleeping hosting instance may take longer than regular API requests.
 export const CONTACT_TIMEOUT_MS = 90_000;
 
+export function isContactSubmission(config) {
+  return config?.method?.toLowerCase() === "post"
+    && config.url?.replace(/^\/+|\/+$/g, "") === "contacts";
+}
+
+export function assertContactResponse(response) {
+  if (response.status !== 201 || !(response.data?.id || response.data?._id)) {
+    throw new Error("We could not confirm your message. Please contact us by email.");
+  }
+  return response.data;
+}
+
 export async function submitContact(api, form) {
   const payload = Object.fromEntries(
     Object.entries(form)
@@ -10,10 +22,7 @@ export async function submitContact(api, form) {
   // Never automatically retry a write: the first request might have been saved
   // even if its response was lost.
   const response = await api.post("/contacts", payload, { timeout: CONTACT_TIMEOUT_MS });
-  if (response.status !== 201 || !(response.data?.id || response.data?._id)) {
-    throw new Error("CONTACT_NOT_CONFIRMED");
-  }
-  return response.data;
+  return assertContactResponse(response);
 }
 
 export function contactErrorMessage(error) {
