@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "../../services/api.js";
+import { submitContact, contactErrorMessage } from "../../services/contact.js";
 
 const initialForm = { name: "", email: "", message: "" };
 
@@ -12,15 +13,16 @@ export function ContactHighlightSection() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
-      await api.post("/contacts", form);
+      await submitContact(api, form);
       setSuccess(true);
       setForm(initialForm);
       setTimeout(() => setSuccess(false), 5000);
     } catch (err) {
-      setError(err.response?.data?.error || "Failed to send message. Please try again.");
+      setError(contactErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -91,7 +93,7 @@ export function ContactHighlightSection() {
                 }}>✉️</div>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Email Us</h4>
-                  <p style={{ margin: 0, fontWeight: 600, color: '#fff' }}>contact@akshsystems.com</p>
+                  <p style={{ margin: 0, fontWeight: 600, color: '#fff' }}><a href="mailto:contact@akshsystems.com" style={{ color: "inherit" }}>contact@akshsystems.com</a></p>
                 </div>
               </div>
             </div>
@@ -120,11 +122,13 @@ export function ContactHighlightSection() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
+                  role="status"
+                  aria-live="polite"
                   style={{ textAlign: 'center', padding: '2rem' }}
                 >
                   <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>✨</div>
                   <h3 style={{ fontSize: '1.8rem', fontWeight: 800, marginBottom: '1rem', color: '#fff' }}>Message Received</h3>
-                  <p style={{ color: 'var(--text-muted)' }}>We have received your transmissions. Our team will reach out shortly.</p>
+                  <p style={{ color: 'var(--text-muted)' }}>Thank you for getting in touch. Our team will reach out shortly.</p>
                 </motion.div>
               ) : (
                 <motion.form
@@ -133,11 +137,17 @@ export function ContactHighlightSection() {
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit}
+                  aria-busy={loading}
                   style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
                 >
                   <div className="floating-input">
                     <input 
-                      type="text" 
+                      type="text"
+                      name="name"
+                      aria-label="Your name"
+                      autoComplete="name"
+                      maxLength={120}
+                      disabled={loading}
                       required 
                       value={form.name}
                       onChange={(e) => update("name", e.target.value)}
@@ -147,7 +157,12 @@ export function ContactHighlightSection() {
                   </div>
                   <div className="floating-input">
                     <input 
-                      type="email" 
+                      type="email"
+                      name="email"
+                      aria-label="Email address"
+                      autoComplete="email"
+                      maxLength={254}
+                      disabled={loading}
                       required 
                       value={form.email}
                       onChange={(e) => update("email", e.target.value)}
@@ -156,7 +171,11 @@ export function ContactHighlightSection() {
                     />
                   </div>
                   <div className="floating-input">
-                    <textarea 
+                    <textarea
+                      name="message"
+                      aria-label="Project message"
+                      maxLength={10000}
+                      disabled={loading}
                       required 
                       rows={4}
                       value={form.message}
@@ -167,7 +186,8 @@ export function ContactHighlightSection() {
                     />
                   </div>
                   
-                  {error && <p style={{ color: '#FF2D2D', fontSize: '0.85rem', margin: 0 }}>{error}</p>}
+                  {error && <p role="alert" style={{ color: '#FF6B6B', fontSize: '0.9rem', margin: 0 }}>{error} <a href="mailto:contact@akshsystems.com" style={{ color: 'inherit', textDecoration: 'underline' }}>Email AKSH Systems</a></p>}
+                  {loading && <p role="status" style={{ color: 'var(--text-muted)', margin: 0 }}>Connecting to our server. Please keep this page open.</p>}
                   
                   <button 
                     type="submit" 
@@ -175,7 +195,7 @@ export function ContactHighlightSection() {
                     className="btn btn--primary"
                     style={{ width: '100%', padding: '1.1rem', borderRadius: '12px', fontSize: '1rem', fontWeight: 700 }}
                   >
-                    {loading ? "Sending Transmission..." : "Send Message"}
+                    {loading ? "Sending message…" : "Send Message"}
                   </button>
                 </motion.form>
               )}
