@@ -1,4 +1,5 @@
 import axios from "axios";
+import { CONTACT_TIMEOUT_MS, contactErrorMessage, isContactSubmission, assertContactResponse } from "./contact.js";
 
 const TOKEN_KEY = "admin_token";
 const trimSlash = (value) => value.replace(/\/+$/, "");
@@ -17,9 +18,22 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // Contact writes may encounter a sleeping Render service. Do not retry writes.
+  if (isContactSubmission(config)) {
+    config.timeout = CONTACT_TIMEOUT_MS;
+    return config;
+  }
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
+});
+
+api.interceptors.response.use((response) => {
+  if (isContactSubmission(response.config)) assertContactResponse(response);
+  return response;
+}, (error) => {
+  if (isContactSubmission(error.config)) error.message = contactErrorMessage(error);
+  return Promise.reject(error);
 });
 
 export function setAdminToken(token) {
