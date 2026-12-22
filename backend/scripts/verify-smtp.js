@@ -1,7 +1,7 @@
 import "dotenv/config";
 import nodemailer from "nodemailer";
 import { readMailConfig } from "../src/config.js";
-import { mailConfigurationError } from "../src/utils/mailTransport.js";
+import { mailConfigurationError, smtpErrorDetails } from "../src/utils/mailTransport.js";
 
 const mail = readMailConfig();
 const problem = mailConfigurationError(mail);
@@ -18,7 +18,7 @@ if (problem) {
     await transport.verify();
     console.log("SMTP connection, TLS and authentication verified. No email sent.");
   } catch (error) {
-    console.error("SMTP verification failed:", error.code || error.name);
+    console.error("SMTP verification failed:", smtpErrorDetails(error));
     process.exitCode = 1;
   } finally {
     transport.close();
