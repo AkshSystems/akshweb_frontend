@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
 import "./contact.css";
 
@@ -14,7 +15,8 @@ const COMPANY = {
 };
 
 export default function ContactPage() {
-  const [form, setForm] = useState(initialForm);
+  const [params] = useSearchParams();
+  const [form, setForm] = useState(() => ({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) }));
   const [status, setStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -24,6 +26,7 @@ export default function ContactPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setStatus(null);
     try {
@@ -35,7 +38,7 @@ export default function ContactPage() {
         message: form.message.trim(),
       });
       setStatus({ type: "ok", text: "Thank you! Your message was sent. We will get back to you soon." });
-      setForm(initialForm);
+      setForm({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) });
     } catch (err) {
       const msg =
         err.response?.data?.error ||
@@ -55,8 +58,8 @@ export default function ContactPage() {
           <p className="contact-hero__label">Aksh Systems</p>
           <h1 className="contact-hero__title">Contact us</h1>
           <p className="contact-hero__lead">
-            Tell us what you are building - we will route your message to the right
-            people and get back to you as soon as we can.
+            Have a project in mind? Tell us what you need and our team will help you
+            explore the right approach. No complicated brief required.
           </p>
         </div>
       </header>
@@ -65,7 +68,7 @@ export default function ContactPage() {
         <div className="contact-layout">
           <section className="contact-panel" aria-labelledby="contact-form-heading">
             <h2 id="contact-form-heading" className="contact-panel__title">
-              Send a message
+              Tell us about your project
             </h2>
 
             {status?.type === "ok" && (
@@ -128,6 +131,7 @@ export default function ContactPage() {
               <label className="contact-field">
                 <span>Message</span>
                 <textarea
+                  placeholder="What would you like to build or improve? Include your goals, timeline, or questions."
                   name="message"
                   required
                   rows={6}
