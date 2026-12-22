@@ -27,6 +27,7 @@ export async function submitContact(api, form) {
 
 export function contactErrorMessage(error) {
   const status = error.response?.status;
+  if (status === 429) return "Too many enquiries. Please wait or contact us directly by email.";
   if (status === 400 || status === 422) {
     return error.response.data?.details?.[0]?.msg
       || error.response.data?.error || "Please check the information you entered.";
@@ -38,4 +39,15 @@ export function contactErrorMessage(error) {
     return "We could not confirm your message. Your details are still here. Please try again later or email us directly.";
   }
   return "Your message could not be submitted. Please try again or email us directly.";
+}
+
+// "accepted" means the SMTP server accepted the email, not inbox delivery.
+export function contactSuccessMessage(record) {
+  if (record?.emailDelivery?.customer === "accepted") {
+    return "Thank you! Your enquiry has been saved and your confirmation email was submitted to our mail server.";
+  }
+  if (record?.emailDelivery?.customer === "failed") {
+    return "Your enquiry has been saved, but we could not send a confirmation email. Our team can still review your enquiry.";
+  }
+  return "Thank you! Your enquiry has been saved. Our team will review it.";
 }

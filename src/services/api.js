@@ -18,7 +18,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  // Contact writes may encounter a sleeping Render service. Do not retry writes.
+  // Contact writes may encounter a sleeping service or SMTP submission delay. Do not retry writes.
   if (isContactSubmission(config)) {
     config.timeout = CONTACT_TIMEOUT_MS;
     return config;
