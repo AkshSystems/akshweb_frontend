@@ -5,10 +5,69 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.js": { "maxDuration": 60 }
+    "api/index.js": {
+      "maxDuration": 60
+    }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index?__aksh_route=:path*" },
-    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+    {
+      "source": "/sitemap-content.xml",
+      "destination": "/api/index?__aksh_route=seo/sitemap.xml"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__aksh_route=:path*"
+    },
+    {
+      "source": "/blogs/:id",
+      "destination": "/app-shell"
+    },
+    {
+      "source": "/career/:id",
+      "destination": "/app-shell"
+    },
+    {
+      "source": "/services/catalog/:id",
+      "destination": "/app-shell"
+    }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms-and-conditions",
+      "permanent": true
+    },
+    {
+      "source": "/careers",
+      "destination": "/career",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/services/catalog/:id",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    }
   ]
 }

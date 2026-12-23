@@ -7,6 +7,7 @@ import { assertAuthEnv, config } from "./config.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundApi } from "./middleware/notFound.js";
 import { apiRouter } from "./routes/api.js";
+import { sendContentSitemap } from "./routes/seoRoutes.js";
 
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
 
@@ -25,8 +26,13 @@ export function createApp({ serveStatic = false } = {}) {
   app.use("/api", apiRouter);
   app.use("/api", notFoundApi);
   if (serveStatic) {
-    app.use(express.static(dist));
-    app.get("*", (_req, res) => res.sendFile(resolve(dist, "index.html")));
+    app.get("/sitemap-content.xml", sendContentSitemap);
+    app.get("/home", (_req,res)=>res.redirect(308,"/"));
+    app.get("/terms", (_req,res)=>res.redirect(308,"/terms-and-conditions"));
+    app.get("/careers", (_req,res)=>res.redirect(308,"/career"));
+    app.use(express.static(dist,{extensions:["html"]}));
+    app.get(["/blogs/:id","/career/:id","/services/catalog/:id"], (_req,res)=>res.sendFile(resolve(dist,"app-shell.html")));
+    app.get("*", (_req,res)=>res.status(404).sendFile(resolve(dist,"404.html")));
   }
   app.use(errorHandler);
   return app;

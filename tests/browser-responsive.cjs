@@ -68,6 +68,8 @@ async function checkViewport(browser, width, height) {
   try {
     await check("/");
     await page.locator(".ph-hero-media img").evaluate(img => img.decode());
+    await page.waitForFunction(()=>document.title.includes("IT Consulting & Software Development"));
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/");
     assert.equal(await page.locator(".ph-motion-entered").count(), 0);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
     if (width <= 1024) {
@@ -88,6 +90,7 @@ async function checkViewport(browser, width, height) {
     assert.equal(await page.getByText("Inactive fixture").count(), 0);
     for (const slug of slugs) {
       await check("/services/" + slug, page.getByRole("heading", { name: "Frequently asked questions" }));
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/services/"+slug);
       const faq = page.locator(".ph-svc-faq-list details").first();
       await faq.locator("summary").click();
       assert.equal(await faq.getAttribute("open"), "");
@@ -165,6 +168,8 @@ async function checkViewport(browser, width, height) {
     await page.getByRole("button", { name: "Clear search" }).click();
     await page.getByRole("link", { name: /Test engineering article/ }).click();
     await page.getByText("Mock article content.").waitFor();
+    await page.waitForFunction(()=>document.title.includes("Test engineering article"));
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/blogs/"+postId);
     await overflow(width + " article detail");
     await goto("/careers");
     await page.waitForURL("**/career");
