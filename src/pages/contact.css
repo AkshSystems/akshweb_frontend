@@ -32,3 +32,7 @@
 .public-site .contact-details__value a { color:var(--ph-red); }
 @media(max-width:820px){.public-site .contact-layout{grid-template-columns:1fr;}.public-site .contact-body{padding:42px 0 65px;}}
 @media(max-width:560px){.public-site .contact-field-row{grid-template-columns:1fr;}}
+.public-site .contact-body { width:min(calc(100% - 2 * var(--ph-gutter)),1240px); }
+.public-site .contact-details__item > div { min-width:0; }
+.public-site .contact-details__value a { overflow-wrap:anywhere; }
+@media(max-width:600px){.public-site .contact-field input,.public-site .contact-field textarea{font-size:16px;}}
