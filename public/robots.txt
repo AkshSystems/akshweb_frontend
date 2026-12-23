@@ -2,5 +2,11 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
+# Search discovery is welcome. Specific search groups retain API exclusions.
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
 Sitemap: https://akshsystems.com/sitemap.xml
 Sitemap: https://akshsystems.com/sitemap-content.xml

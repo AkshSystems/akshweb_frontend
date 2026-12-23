@@ -8,6 +8,8 @@ const SOCIAL_IMAGE = SITE + "/seo-cover.webp";
 const organization = {
   "@type": "Organization", "@id": SITE + "/#organization",
   name: BRAND, legalName: LEGAL_NAME, url: SITE + "/",
+  description: "IT services company offering custom software, web and mobile development, cloud consulting, cybersecurity and AI automation.",
+  knowsAbout: capabilities.map(c=>c.title),
   logo: { "@type": "ImageObject", url: SITE + "/aksh-logo.png" },
   email: "contact@akshsystems.com", telephone: "+919128461910",
   sameAs: ["https://www.linkedin.com/company/akshsystems/", "https://www.instagram.com/akshsystems/"],
@@ -48,7 +50,7 @@ function make(path, title, description, name, type = "WebPage", extra = [], imag
   const canonical=SITE+path;
   const graph = [
     organization, website,
-    { "@type":type, "@id":canonical+"#page", url:canonical, name:title, description, isPartOf:{"@id":website["@id"]}, inLanguage:"en", about:{"@id":organization["@id"]} },
+    { "@type":type, "@id":canonical+"#page", url:canonical, name:title, description, isPartOf:{"@id":website["@id"]}, inLanguage:"en", about:{"@id":organization["@id"]}, ...(extra.length && extra[0]["@type"]==="Service"?{mainEntity:{"@id":extra[0]["@id"]}}:{}), ...(path==="/services"?{mainEntity:{"@id":canonical+"#capabilities"}}:{}) },
     breadcrumb(path,name), ...extra,
   ].filter(Boolean);
   return { title:title+" | "+BRAND, description, canonical, robots:"index, follow, max-image-preview:large", image, type:extra.some(x=>x["@type"]==="BlogPosting")?"article":"website", schema:{"@context":"https://schema.org","@graph":graph} };
@@ -63,6 +65,7 @@ export function staticMeta(path) {
   const [title,desc,name,type]=row;
   const item=capabilities.find(c=>path==="/services/"+c.slug);
   const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:["India","United States","United Kingdom","United Arab Emirates","Canada","Australia"].map(name=>({"@type":"Country",name}))}]:[];
+  if(path==="/services") extra.push({"@type":"ItemList","@id":SITE+path+"#capabilities",name:"AKSH Systems services",itemListElement:capabilities.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:SITE+"/services/"+c.slug}))});
   return make(path,title,desc,name,type,extra);
 }
 export function pendingMeta(path) {

@@ -16,11 +16,14 @@ for(const path of STATIC_PATHS){
   // Verify build-emitted assets used by metadata and prerendered content exist.
   for(const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g))assert.ok(existsSync("dist"+m[1]),"Missing "+m[1]);
   assert.ok(staticMeta(path).title.length>10);
+  if(path.startsWith("/services/")) { assert.match(html,/id="svc-buyer-guide"/,path+" buyer guide"); assert.match(html,/What to prepare before a consultation/,path+" useful content"); }
+  if(path==="/about") assert.match(html,/id="company-information"/);
 }
 assert.match(read("admin.html"),/noindex/);
 assert.match(read("404.html"),/noindex/);
 assert.doesNotMatch(read("app-shell.html"),/rel="canonical"|name="robots"/);
 assert.doesNotMatch(sitemap,/\/admin|\/app-shell|\/404/);
 assert.match(read("robots.txt"),/Sitemap: https:\/\/akshsystems.com\/sitemap.xml/);
+assert.match(read("robots.txt"),/User-agent: OAI-SearchBot\s+User-agent: PerplexityBot\s+Allow: \/\s+Disallow: \/api\//);
 assert.ok(existsSync("dist/seo-cover.webp")&&existsSync("dist/aksh-logo.png"));
 console.log("SEO build verified — 14 HTML pages, canonical URLs, structured data, assets and sitemaps");
