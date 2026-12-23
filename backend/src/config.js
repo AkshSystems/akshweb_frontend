@@ -22,7 +22,8 @@ export function readMailConfig(env = process.env) {
     secure: env.MAIL_SECURE === undefined || env.MAIL_SECURE === ""
       ? port === 465
       : env.MAIL_SECURE.trim().toLowerCase() === "true",
-    user: env.MAIL_USER,
+    user: env.MAIL_USER?.trim(),
+    authMethod: env.MAIL_AUTH_METHOD?.trim().toUpperCase() || undefined,
     pass: env.MAIL_PASS,
     fromName: env.MAIL_FROM_NAME?.trim() || "Aksh Systems",
     fromAddress,

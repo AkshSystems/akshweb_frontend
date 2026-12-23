@@ -17,6 +17,8 @@ The SMTP defaults in the example are GoDaddy Professional Email powered by Titan
 
 Every contact request first saves a Supabase `contacts` record. It then awaits two independent messages: a fixed acknowledgement to the customer, and an internal enquiry notification to MAIL_NOTIFY_TO, with Reply-To set to the customer's address. A 201 response includes `emailDelivery.customer` and `emailDelivery.company` as accepted/failed. SMTP acceptance is not a guarantee of inbox delivery. Failed mail never erases the stored record. Review failed delivery logs and the admin contacts dashboard; no automatic retry (a timeout can be ambiguous). Public responses never include SMTP credentials or raw errors. A bounded process-local contact submission throttle limits repeated acknowledgements to the same recipient and overall request volume; for a multi-instance or high-traffic site, add a distributed abuse-control service or CAPTCHA.
 
+If SMTP returns 535 at AUTH PLAIN, optionally set MAIL_AUTH_METHOD=LOGIN for a single controlled test (only if the provider supports LOGIN). It is not a bypass for incorrect credentials or a provider restriction; remove the variable to restore automatic selection. Both options require the existing TLS settings. Do not repeatedly retry rejected credentials.
+
 Run `npm run verify:smtp` from the root on the **actual deployment host** to test TCP, TLS and authentication without sending a message. Then submit a clearly labelled test using an inbox you control. Check the Supabase record, both recipients' inboxes/spam, and provider delivery logs. Configure SPF/DKIM/DMARC through your mail provider; preserve current MX records.
 
 ## Commercial hosting without a paid Render plan
