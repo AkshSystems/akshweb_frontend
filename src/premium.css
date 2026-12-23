@@ -362,3 +362,83 @@
   .ph-footer-grid { gap:18px; }
   .public-site .contact-panel { padding:20px; }
 }
+
+/* Executive Light hero: keep the Premium Hybrid body and live CTA links. */
+.ph-hero.ph-hero-executive {
+  display:block;
+  position:relative;
+  isolation:isolate;
+  padding:0;
+  background:var(--ph-paper);
+}
+.ph-hero-executive .ph-hero-inner {
+  display:flex;
+  align-items:center;
+  min-height:clamp(490px,43vw,640px);
+}
+.ph-hero-executive .ph-hero-copy {
+  position:relative;
+  z-index:2;
+  width:min(48%,585px);
+  padding:58px 0;
+}
+.public-site .ph-hero-executive h1 {
+  font-size:clamp(3rem,5.15vw,4.9rem);
+}
+.ph-hero-executive .ph-hero-media {
+  position:absolute;
+  z-index:1;
+  inset:0 0 0 41%;
+  width:auto;
+  height:auto;
+  min-height:0;
+  border-radius:0;
+  background:var(--ph-paper);
+}
+.ph-hero-executive .ph-hero-media img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:right top;
+}
+.ph-hero-executive .ph-hero-media::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg,var(--ph-paper) 0%,rgba(247,246,243,.96) 10%,rgba(247,246,243,.76) 19%,rgba(247,246,243,.20) 34%,rgba(247,246,243,0) 48%);
+}
+.ph-hero-executive .ph-hero-media figcaption {
+  z-index:1;
+  right:clamp(14px,3vw,32px);
+  bottom:18px;
+}
+@media(max-width:1024px) {
+  .ph-hero.ph-hero-executive { padding:40px 0 32px; }
+  .ph-hero-executive .ph-hero-inner {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    min-height:0;
+    gap:28px;
+  }
+  .ph-hero-executive .ph-hero-copy { width:100%; padding:0; }
+  .ph-hero-executive .ph-hero-media {
+    position:relative;
+    inset:auto;
+    width:100%;
+    height:auto;
+    aspect-ratio:3/2;
+    min-height:0;
+    border-radius:12px;
+  }
+  .ph-hero-executive .ph-hero-media::after { display:none; }
+  .ph-hero-executive .ph-hero-media img { object-fit:contain; }
+  .ph-hero-executive .ph-desktop-break { display:none; }
+}
+@media(max-width:520px) {
+  .ph-hero.ph-hero-executive { padding:32px 0 24px; }
+  .ph-hero-executive .ph-hero-inner { gap:22px; }
+  .public-site .ph-hero-executive h1 { font-size:clamp(2.6rem,11vw,3.8rem); }
+  .ph-hero-executive .ph-hero-note { margin-top:22px; }
+  .ph-hero-executive .ph-hero-media figcaption { font-size:.62rem; right:8px; bottom:8px; }
+}
