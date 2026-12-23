@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import hero from "../assets/engineering-workspace.webp";
+import hero from "../assets/executive-team.webp";
 import logo from "../assets/logo-white1.png";
 import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
 import { Arrow, SectionHead, ServiceCards, Approach } from "../components/premium/Design.jsx";
@@ -54,7 +54,8 @@ function PublishedContent() {
 }
 export default function HomePage() {
   return <div className="ph-home">
-    <section className="ph-container ph-hero">
+    <section className="ph-hero ph-hero-executive">
+      <div className="ph-container ph-hero-inner">
       <div className="ph-hero-copy">
         <p className="ph-eyebrow"><span/> IT consulting &amp; engineering</p>
         <h1>Technology built<br className="ph-desktop-break"/> for <em>business.</em></h1>
@@ -63,9 +64,10 @@ export default function HomePage() {
         <div className="ph-hero-note"><span className="ph-red-line"/> Software. Cloud. Security. <span className="ph-note-divider"/> Built with purpose.</div>
       </div>
       <figure className="ph-hero-media">
-        <img src={hero} alt="Illustrative modern engineering workspace with laptops and server infrastructure" width="1320" height="990" fetchPriority="high"/>
-        <figcaption>Illustrative technology workspace</figcaption>
+        <img src={hero} alt="Illustration of four technology professionals collaborating around a laptop in a bright office" width="1536" height="1024" fetchPriority="high"/>
+        <figcaption>Illustrative team collaboration</figcaption>
       </figure>
+      </div>
     </section>
     <section className="ph-capability-band" aria-label="Explore core capabilities">
       <div className="ph-container ph-band-inner">
