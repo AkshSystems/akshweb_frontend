@@ -11,6 +11,8 @@ export default function ServicesPage() {
     <section className="ph-section"><div className="ph-container">
       <SectionHead title="Explore our capabilities." text="Select an area to understand how we can help and what an engagement may include." />
       <ServiceCards/>
+      <p><Link to="/international" className="ph-text-link">Working with international businesses <Arrow/></Link></p>
+      <p><Link to="/resources/software-project-brief" className="ph-text-link">Download our software project brief <Arrow/></Link></p>
     </div></section>
     <section className="ph-section ph-soft"><div className="ph-container">
       <SectionHead label="Service catalog" title="Current offerings." text="Explore the service information published by our team."/>

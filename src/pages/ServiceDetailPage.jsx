@@ -125,6 +125,7 @@ function ServiceDetail({ service, details }) {
     <section className={`${details ? "ph-svc-section" : "ph-section"} ph-soft`}>
       <div className="ph-container">
         <SectionHead title="Explore related capabilities."/>
+        {details && <p><Link to="/resources/software-project-brief" className="ph-text-link">Plan your project with our brief checklist <Arrow/></Link></p>}
         <div className="ph-related">
           {capabilities.filter(c => c.slug !== service.slug).map(c => <Link key={c.slug} to={serviceHref(c.slug)}>{c.title}<Arrow diagonal/></Link>)}
         </div>

@@ -7,6 +7,8 @@ import BlogsPage from "./pages/BlogsPage.jsx";
 import CareerPage from "./pages/CareerPage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import InternationalPage from "./pages/InternationalPage.jsx";
+import ProjectBriefPage from "./pages/ProjectBriefPage.jsx";
 import { TermsPage, PoliciesPage } from "./pages/LegalPage.jsx";
 import JobDetailPage from "./pages/JobDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -23,6 +25,8 @@ export function AppRoutes(){
     <Route element={<MainLayout/>}>
       <Route index element={<HomePage/>}/>
       <Route path="about" element={<AboutPage/>}/>
+      <Route path="international" element={<InternationalPage/>}/>
+      <Route path="resources/software-project-brief" element={<ProjectBriefPage/>}/>
       <Route path="services" element={<ServicesPage/>}/>
       <Route path="services/:slug" element={<ServiceDetailPage/>}/>
       <Route path="services/catalog/:id" element={<CatalogDetailPage/>}/>

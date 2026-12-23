@@ -4,7 +4,7 @@ import { STATIC_PATHS, SITE, staticMeta, articleMeta, jobMeta, pendingMeta, norm
 import { capabilities } from "../src/content/capabilities.js";
 
 test("all public pages have unique titles, descriptions, canonicals and structured data",()=>{
-  assert.equal(STATIC_PATHS.length,14);
+  assert.equal(STATIC_PATHS.length,16);
   const titles=new Set(), descriptions=new Set();
   for(const path of STATIC_PATHS){
     const m=staticMeta(path);

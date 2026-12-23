@@ -1,0 +1,54 @@
+AKSH Systems — Software project brief
+https://akshsystems.com/resources/software-project-brief
+
+Use this template to plan your own project. Do not include passwords, access tokens or confidential personal data.
+
+BUSINESS GOALS
+What problem does the project solve, and for whom?
+Answer: 
+
+What measurable outcome would make the project worthwhile?
+Answer: 
+
+What is in scope for the first release, and what can wait?
+Answer: 
+
+USERS AND WORKFLOWS
+Who uses the system, what roles do they have, and what tasks matter most?
+Answer: 
+
+What are the current manual steps, exceptions and pain points?
+Answer: 
+
+Which devices, languages and accessibility needs should be supported?
+Answer: 
+
+FEATURES AND INTEGRATIONS
+List essential features and separate optional enhancements.
+Answer: 
+
+Identify existing systems, APIs, data formats and migration needs.
+Answer: 
+
+Describe authentication, permissions and external dependencies. Do not include passwords or API keys.
+Answer: 
+
+SECURITY AND ACCEPTANCE
+Identify sensitive data, access restrictions, hosting preferences and retention requirements.
+Answer: 
+
+Specify expected performance, recovery, availability and testing requirements.
+Answer: 
+
+Define how each essential feature will be demonstrated and accepted.
+Answer: 
+
+BUDGET AND DELIVERY
+Share an approximate budget range, currency and any deadlines.
+Answer: 
+
+Identify decision-makers, delivery milestones and review windows.
+Answer: 
+
+Agree on communication, change control, handover, ownership and support expectations.
+Answer: 
