@@ -67,7 +67,13 @@ async function checkViewport(browser, width, height) {
   };
   try {
     await check("/");
-    await page.locator(".ph-hero-media img").evaluate(img => img.decode());
+    await page.locator('.cine-visual img[data-current="true"]').evaluate(img => img.decode());
+    assert.equal(await page.locator(".cine-track").getAttribute("data-scroll-mode"), "compact");
+    await page.getByRole("button", {name:"Modernize", exact:true}).click();
+    assert.equal(await page.locator(".cine-track").getAttribute("data-active-scene"), "modernize");
+    await page.locator('.cine-visual img[data-current="true"]').evaluate(img => img.decode());
+    await page.getByRole("button", {name:"Build", exact:true}).click();
+    await overflow(width + " cinematic controls");
     if (width <= 1024) {
       const toggle = page.getByRole("button", { name: "Open navigation menu" });
       await toggle.click();
@@ -86,6 +92,8 @@ async function checkViewport(browser, width, height) {
     assert.equal(await page.getByText("Inactive fixture").count(), 0);
     for (const slug of slugs) {
       await check("/services/" + slug, page.getByRole("heading", { name: "Frequently asked questions" }));
+      await page.getByRole("navigation", {name:"Service page contents"}).getByRole("link", {name:"FAQ", exact:true}).click();
+      await page.waitForURL("**#svc-faq");
       const faq = page.locator(".ph-svc-faq-list details").first();
       await faq.locator("summary").click();
       assert.equal(await faq.getAttribute("open"), "");
@@ -190,9 +198,50 @@ async function checkViewport(browser, width, height) {
   }
 }
 
+async function checkCinematicMotion(browser) {
+  for (const [width,height,pinned] of [[1440,960,true],[1280,800,true],[768,1024,false],[390,844,false]]) {
+    const context = await browser.newContext({ viewport:{width,height}, reducedMotion:"no-preference", hasTouch:!pinned });
+    try {
+      await context.route("**/*", route => {
+        const url=new URL(route.request().url());
+        if(url.origin!==base) return route.abort();
+        if(url.pathname.startsWith("/api/")) return route.fulfill({status:200,contentType:"application/json",body:"[]"});
+        return route.continue();
+      });
+      const page=await context.newPage();
+      const errors=[];
+      page.on("pageerror",e=>errors.push(e.message));
+      await page.goto(base+"/");
+      const track = page.locator(".cine-track");
+      await page.waitForFunction(mode=>document.querySelector(".cine-track")?.dataset.scrollMode===mode,pinned?"pinned":"compact");
+      await page.locator('.cine-visual img[data-current="true"]').evaluate(img=>img.decode());
+      if(pinned){
+        const metrics=await track.evaluate(n=>({start:window.scrollY+n.getBoundingClientRect().top-document.querySelector(".ph-nav").offsetHeight,range:n.offsetHeight-n.firstElementChild.offsetHeight}));
+        assert.ok(metrics.range > height,"Desktop story must be scrollable");
+        for(const [index,scene] of [[1,"modernize"],[2,"protect"],[3,"partner"],[0,"build"]]){
+          await page.evaluate(y=>window.scrollTo({top:y,behavior:"instant"}),metrics.start+metrics.range*index/3);
+          await page.waitForFunction(name=>document.querySelector(".cine-track").dataset.activeScene===name,scene);
+          const top=await page.locator(".cine-stage").evaluate(n=>n.getBoundingClientRect().top);
+          assert.ok(Math.abs(top-79)<3,"Scene must remain pinned below the navigation: "+top);
+        }
+      }
+      await page.getByRole("button",{name:"Modernize",exact:true}).click();
+      await page.waitForFunction(()=>document.querySelector(".cine-track").dataset.activeScene==="modernize");
+      await page.locator('.cine-visual img[data-current="true"]').evaluate(img=>img.decode());
+      await page.getByRole("link",{name:"Skip to solutions"}).click();
+      await page.waitForURL("**#cine-solutions");
+      await page.waitForFunction(()=>document.querySelector("#cine-solutions").getBoundingClientRect().top < window.innerHeight);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
+      assert.deepEqual(errors,[]);
+      console.log("PASS: cinematic motion "+width+"×"+height+" ("+(pinned?"scroll forward and backward, pinned scene,":"compact chapter controls,")+" scene selection and skip link)");
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 960]]) await checkViewport(browser, width, height);
+    await checkCinematicMotion(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

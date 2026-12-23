@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import hero from "../assets/executive-team.webp";
+import CinematicHero from "../components/premium/CinematicHero.jsx";
 import logo from "../assets/logo-white1.png";
 import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
 import { Arrow, SectionHead, ServiceCards, Approach } from "../components/premium/Design.jsx";
@@ -54,28 +54,14 @@ function PublishedContent() {
 }
 export default function HomePage() {
   return <div className="ph-home">
-    <section className="ph-hero ph-hero-executive">
-      <div className="ph-container ph-hero-inner">
-      <div className="ph-hero-copy">
-        <p className="ph-eyebrow"><span/> IT consulting &amp; engineering</p>
-        <h1>Technology built<br className="ph-desktop-break"/> for <em>business.</em></h1>
-        <p className="ph-hero-lead">We design, develop and secure digital solutions that help organizations modernize, operate with confidence and grow.</p>
-        <div className="ph-action-row"><Link to="/services" className="ph-button">Explore our services <Arrow/></Link><Link to="/about" className="ph-button ph-button-outline">Get to know us</Link></div>
-        <div className="ph-hero-note"><span className="ph-red-line"/> Software. Cloud. Security. <span className="ph-note-divider"/> Built with purpose.</div>
-      </div>
-      <figure className="ph-hero-media">
-        <img src={hero} alt="Illustration of four technology professionals collaborating around a laptop in a bright office" width="1536" height="1024" fetchPriority="high"/>
-        <figcaption>Illustrative team collaboration</figcaption>
-      </figure>
-      </div>
-    </section>
+    <CinematicHero/>
     <section className="ph-capability-band" aria-label="Explore core capabilities">
       <div className="ph-container ph-band-inner">
         <p>Our expertise</p>
         {[capabilities[0], capabilities[3], capabilities[4]].map(c=><Link to={serviceHref(c.slug)} key={c.slug}>{c.title}<Arrow diagonal/></Link>)}
       </div>
     </section>
-    <section className="ph-section"><div className="ph-container">
+    <section id="cine-solutions" className="ph-section"><div className="ph-container">
       <SectionHead label="What we do" title={<>Solutions for every<br className="ph-desktop-break"/> stage of your journey.</>} text="From the first idea to the infrastructure behind it, our capabilities cover the full digital product lifecycle."/>
       <ServiceCards/>
     </div></section>

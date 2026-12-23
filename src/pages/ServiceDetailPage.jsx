@@ -91,7 +91,8 @@ function ServiceDetail({ service, details }) {
     <PageHero label="Our services" title={service.title} text={service.description || service.summary}>
       <Link className="ph-button" to={enquiry}>Discuss this service <Arrow/></Link>
     </PageHero>
-    <section className={details ? "ph-svc-section" : "ph-section"}>
+    {details && <nav className="cine-service-nav" aria-label="Service page contents"><div className="ph-container">{[["svc-overview","Overview"],["svc-offerings","Offerings"],["svc-use-cases","Use cases"],["svc-delivery","Delivery"],["svc-technologies","Technology"],["svc-faq","FAQ"]].map(([id,label])=><Link key={id} to={`#${id}`}>{label}</Link>)}</div></nav>}
+    <section id="svc-overview" className={details ? "ph-svc-section" : "ph-section"}>
       <div className="ph-container ph-detail-grid">
         <div>
           <Link className="ph-text-link" to="/services">← All services</Link>
