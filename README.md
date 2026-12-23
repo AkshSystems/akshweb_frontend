@@ -2,6 +2,15 @@
 
 Single repository with the existing Vite/React company website at the root, the Express/Supabase API in `backend/`, and Nodemailer SMTP. No Resend or other email API. A single npm lockfile covers both workspaces.
 
+## Official website and engineering resources
+
+- [AKSH Systems — official company website](https://akshsystems.com/)
+- [Software and web development services](https://akshsystems.com/services)
+- [International engagement guide](https://akshsystems.com/international)
+- [Free software project brief and editable checklist](https://akshsystems.com/resources/software-project-brief)
+
+AKSH Systems Private Limited is an India-based technology services company. For business enquiries, use the [contact page](https://akshsystems.com/contact).
+
 ## Local development
 
 Node.js 24, npm, and an existing Supabase project are required.
