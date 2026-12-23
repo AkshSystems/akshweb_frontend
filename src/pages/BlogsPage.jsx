@@ -13,6 +13,7 @@ export default function BlogsPage() {
     <PageHero label="Insights" title={<>Ideas from the<br/>engineering world.</>} text="Explore perspectives on software, technology architecture, security and building digital products."/>
     <section className="ph-section"><div className="ph-container">
       <SectionHead title="Latest articles."/>
+      <p><Link to="/resources/software-project-brief" className="ph-text-link">Free software project brief template and checklist <Arrow/></Link></p>
       {loading&&<p role="status">Loading articles…</p>}
       {error&&<div className="ph-empty"><h2>Articles are temporarily unavailable.</h2><button className="ph-button ph-button-outline" onClick={retry}>Try again</button></div>}
       {!loading&&!error&&!posts.length&&<EmptyState title="New perspectives are on the way." text="There are no published articles yet. Visit our services to learn more about our areas of expertise." to="/services" action="Explore services"/>}

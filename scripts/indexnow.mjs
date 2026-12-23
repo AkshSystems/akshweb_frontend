@@ -12,7 +12,7 @@ const STATIC=new Set(STATIC_PATHS);
 const ROUTES={
   HomePage:["/"],AboutPage:["/about"],ServicesPage:["/services"],ContactPage:["/contact"],
   BlogsPage:["/blogs"],CareerPage:["/career"],LegalPage:["/terms-and-conditions","/policies"],
-  ServiceDetailPage:SERVICES,
+  ServiceDetailPage:SERVICES, InternationalPage:["/international"], ProjectBriefPage:["/resources/software-project-brief"],
 };
 export function safeUrl(value) {
   if(typeof value!=="string")throw new Error("Invalid URL");

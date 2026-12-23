@@ -29,6 +29,7 @@ export default function AboutPage() {
       <div><h3>What does AKSH Systems do?</h3><p>We offer custom software engineering, web development, mobile app development, cloud services, cybersecurity and AI-enabled workflow automation. Engagements begin with discovery and scope agreement; estimates and delivery plans depend on the requirements.</p>
         <p><strong>Business enquiries:</strong> <a href="mailto:contact@akshsystems.com">contact@akshsystems.com</a> · <a href="tel:+919128461910">+91 9128461910</a></p>
         <p><strong>Official profiles:</strong> <a href="https://www.linkedin.com/company/akshsystems/" rel="noopener noreferrer">LinkedIn</a> · <a href="https://www.instagram.com/akshsystems/" rel="noopener noreferrer">Instagram</a></p>
+        <p><Link to="/international" className="ph-text-link">How international engagements work <Arrow/></Link></p>
         <Link to="/contact" className="ph-text-link">Contact our team <Arrow/></Link>
       </div>
     </div></section>

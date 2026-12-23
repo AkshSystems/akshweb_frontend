@@ -1,3 +1,4 @@
+import { markets } from "../content/international.js";
 import { capabilities } from "../content/capabilities.js";
 import { blogShortDescription } from "../utils/blogExcerpt.js";
 
@@ -28,6 +29,8 @@ const pages = {
   "/": ["IT Consulting & Software Development Company", "AKSH Systems Private Limited provides custom software, web and mobile app development, cloud consulting, cybersecurity and AI automation for businesses.", "Home", "WebPage"],
   "/about": ["About Us | IT Consulting & Engineering", "Meet AKSH Systems Private Limited, an independent technology services company focused on dependable software engineering, security and client collaboration.", "About us", "AboutPage"],
   "/services": ["IT Services & Digital Engineering Solutions", "Explore AKSH Systems' software engineering, web development, mobile apps, cloud services, cybersecurity and AI automation capabilities.", "Services", "CollectionPage"],
+  "/international": ["International Software & Web Development Partner", "Plan a remote technology engagement with India-based AKSH Systems. Explore delivery considerations for India, US, UK, UAE, Canada and Australia.", "International engagements", "WebPage"],
+  "/resources/software-project-brief": ["Software Project Brief Template & Checklist", "Free software project brief checklist and editable template for scoping features, integrations, security, acceptance criteria, budget and delivery.", "Software project brief", "WebPage"],
   "/blogs": ["Technology Insights & Engineering Articles", "Explore articles on software engineering, technology architecture, cybersecurity, cloud infrastructure and building useful digital products.", "Insights", "CollectionPage"],
   "/career": ["Careers & Engineering Opportunities", "Explore open roles at AKSH Systems and learn about our approach to thoughtful engineering, collaboration and professional growth.", "Careers", "CollectionPage"],
   "/contact": ["Contact Our IT Consulting Team", "Contact AKSH Systems to discuss software, website, mobile app, cloud, security or automation requirements. Based in Gopalganj, Bihar, India.", "Contact", "ContactPage"],
@@ -64,7 +67,7 @@ export function staticMeta(path) {
   if (!row) return excluded(path==="/admin"?"Admin access":"Page not found");
   const [title,desc,name,type]=row;
   const item=capabilities.find(c=>path==="/services/"+c.slug);
-  const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:["India","United States","United Kingdom","United Arab Emirates","Canada","Australia"].map(name=>({"@type":"Country",name}))}]:[];
+  const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:markets.map(({name})=>({"@type":"Country",name}))}]:[];
   if(path==="/services") extra.push({"@type":"ItemList","@id":SITE+path+"#capabilities",name:"AKSH Systems services",itemListElement:capabilities.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:SITE+"/services/"+c.slug}))});
   return make(path,title,desc,name,type,extra);
 }

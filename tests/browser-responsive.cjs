@@ -143,6 +143,11 @@ async function checkViewport(browser, width, height) {
     await overflow(width + " privacy anchor");
     assert.equal(await page.locator(".ph-legal-contact a[href^='mailto:']").getAttribute("href"), "mailto:contact@akshsystems.com");
     await check("/terms-and-conditions", page.getByRole("heading", { name: "Terms & Conditions", exact: true }));
+    await check("/international", page.getByRole("heading", { name: "Software and web development for international businesses" }));
+    await check("/resources/software-project-brief", page.getByRole("heading", { name: "Software project brief template and checklist" }));
+    const brief = await page.request.get(base + "/software-project-brief.txt");
+    assert.equal(brief.status(), 200);
+    assert.match(await brief.text(), /Business goals/i);
     await check("/about");
     await page.locator(".ph-policies details summary").first().click();
     assert.equal(await page.locator(".ph-policies details").first().getAttribute("open"), "");
