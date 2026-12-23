@@ -26,12 +26,14 @@ test("dynamic sitemap fetches only published blogs and open jobs, with valid URL
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
   t.after(()=>new Promise(r=>server.close(r)));
   const base="http://127.0.0.1:"+server.address().port;
-  const resp=await orig(base+"/api/index?__aksh_route=seo/sitemap.xml");
+  for (const path of ["/api/index?__aksh_route=seo/sitemap.xml","/sitemap-content.xml"]) {
+  const resp=await orig(base+path);
   assert.equal(resp.status,200);
   assert.match(resp.headers.get("content-type"),/application\/xml/);
   const xml=await resp.text();
   assert.match(xml,/https:\/\/akshsystems.com\/blogs\/published-id/);
   assert.match(xml,/https:\/\/akshsystems.com\/career\/open-role/);
   assert.doesNotMatch(xml,/bad>/);
-  assert.equal(calls.length,2);
+  }
+  assert.equal(calls.length,4);
 });
