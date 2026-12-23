@@ -4,7 +4,8 @@ COPY package.json package-lock.json ./
 COPY backend/package.json backend/package.json
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+ARG AKSH_RELEASE_COMMIT=""
+RUN AKSH_RELEASE_COMMIT="$AKSH_RELEASE_COMMIT" npm run build && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24-bookworm-slim AS runtime
 ENV NODE_ENV=production PORT=3001

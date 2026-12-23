@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      indexnow_urls:
+        description: "Optional comma/space separated changed public URLs; blank submits core pages"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -100,6 +105,28 @@ jobs:
           # Do not deploy a different commit from the one CI verified.
           git merge --ff-only "$1"
           test "$(git rev-parse HEAD)" = "$1"
-          docker compose up -d --build --wait
+          AKSH_RELEASE_COMMIT="$1" docker compose up -d --build --wait
           docker compose exec -T web node -e "fetch('http://127.0.0.1:3001/api/ready').then(async r=>{const x=await r.json();if(!r.ok||x.database!=='reachable'||!x.email?.configured)process.exit(1)}).catch(()=>process.exit(1))"
           REMOTE
+
+  indexnow:
+    # Live production must serve this exact commit and ownership file before POST.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: akshweb-indexnow
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Notify IndexNow of verified production changes
+        env:
+          INDEXNOW_BEFORE: ${{ github.event.before }}
+          INDEXNOW_URLS: ${{ inputs.indexnow_urls }}
+        run: node scripts/indexnow.mjs

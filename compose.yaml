@@ -1,6 +1,9 @@
 services:
   web:
-    build: .
+    build:
+      context: .
+      args:
+        AKSH_RELEASE_COMMIT: ${AKSH_RELEASE_COMMIT:-}
     restart: unless-stopped
     env_file:
       - backend/.env

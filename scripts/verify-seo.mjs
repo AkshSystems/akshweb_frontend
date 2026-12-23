@@ -26,4 +26,7 @@ assert.doesNotMatch(sitemap,/\/admin|\/app-shell|\/404/);
 assert.match(read("robots.txt"),/Sitemap: https:\/\/akshsystems.com\/sitemap.xml/);
 assert.match(read("robots.txt"),/User-agent: OAI-SearchBot\s+User-agent: PerplexityBot\s+Allow: \/\s+Disallow: \/api\//);
 assert.ok(existsSync("dist/seo-cover.webp")&&existsSync("dist/aksh-logo.png"));
+assert.match(read("indexnow-key.txt").trim(),/^[a-f0-9]{32}$/);
+const release=JSON.parse(read("indexnow-release.json"));
+assert.ok(release.commit===null||/^[a-f0-9]{40}$/i.test(release.commit));
 console.log("SEO build verified — 14 HTML pages, canonical URLs, structured data, assets and sitemaps");
