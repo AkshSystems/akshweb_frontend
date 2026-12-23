@@ -45,3 +45,20 @@ test("every capability has unique, complete expanded service content",async()=>{
     assert.ok(details.faqs.every(faq=>faq.question&&faq.answer));
   }
 });
+
+test("legal pages have distinct section anchors and complete policy content", async () => {
+  const { terms, policies, legalContact } = await import("../src/content/legalContent.js");
+  assert.equal(legalContact, "contact@akshsystems.com");
+  for (const document of [terms, policies]) {
+    assert.ok(document.intro && document.summary);
+    assert.ok(document.sections.length >= 10);
+    assert.equal(new Set(document.sections.map(section => section.id)).size, document.sections.length);
+    for (const section of document.sections) {
+      assert.match(section.id, /^[a-z][a-z-]*$/);
+      assert.ok(section.title && section.paragraphs.length > 0);
+    }
+  }
+  assert.ok(terms.sections.some(section => section.id === "cancellation-refunds"));
+  assert.ok(policies.sections.some(section => section.id === "privacy"));
+  assert.ok(policies.sections.some(section => section.id === "privacy-requests"));
+});

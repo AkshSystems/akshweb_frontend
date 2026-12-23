@@ -35,6 +35,7 @@ function ApplicationForm({job}){
       <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={update}/></label>
       <label>Résumé link<input name="resumeUrl" type="url" maxLength={2000} required value={form.resumeUrl} onChange={update} placeholder="https://…"/></label>
       <label>Cover letter (optional)<textarea name="coverLetter" rows={5} maxLength={10000} value={form.coverLetter} onChange={update}/></label>
+      <p className="ph-form-note">We use your details and résumé link to review your application. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link> before submitting.</p>
       <button className="ph-button" disabled={submitting}>{submitting?"Submitting…":"Submit application"}<Arrow/></button>
     </form>
   </section>;
