@@ -25,3 +25,23 @@ test("public lists respect publication, active and open flags",()=>{
   assert.equal(isOpen({isOpen:true}),true);
   assert.equal(isOpen({}),false);
 });
+
+test("every capability has unique, complete expanded service content",async()=>{
+  const {serviceDetails}=await import("../src/content/serviceDetails.js");
+  assert.deepEqual(Object.keys(serviceDetails).sort(),capabilities.map(c=>c.slug).sort());
+  for(const capability of capabilities){
+    const details=serviceDetails[capability.slug];
+    assert.ok(details.overview.length>100);
+    for(const section of ["offerings","useCases","delivery","technologies","faqs"]){
+      assert.ok(details[section].length>=3,`${capability.slug}: ${section}`);
+    }
+    assert.equal(details.delivery.length,4);
+    assert.ok(details.outcomes.every(outcome=>typeof outcome==="string"&&outcome.trim()));
+    for(const section of [details.offerings,details.useCases,details.delivery]){
+      assert.equal(new Set(section.map(item=>item.title)).size,section.length);
+      assert.ok(section.every(item=>item.title&&item.text));
+    }
+    assert.ok(details.technologies.every(group=>group.title&&group.items.length>=3));
+    assert.ok(details.faqs.every(faq=>faq.question&&faq.answer));
+  }
+});
