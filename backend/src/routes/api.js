@@ -9,6 +9,7 @@ import { contactRoutes } from "./contactRoutes.js";
 import { jobRoutes } from "./jobRoutes.js";
 import { serviceRoutes } from "./serviceRoutes.js";
 import { testimonialRoutes } from "./testimonialRoutes.js";
+import { seoRoutes } from "./seoRoutes.js";
 import { applicationRoutes } from "./applicationRoutes.js";
 
 export const apiRouter = Router();
@@ -36,6 +37,7 @@ apiRouter.get("/ready", asyncHandler(async (_req, res) => {
   });
 }));
 
+apiRouter.use("/seo", seoRoutes);
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/services", serviceRoutes);
 apiRouter.use("/blogs", blogRoutes);

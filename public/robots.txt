@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://akshsystems.com/sitemap.xml
+Sitemap: https://akshsystems.com/sitemap-content.xml

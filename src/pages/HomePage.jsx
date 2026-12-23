@@ -59,7 +59,7 @@ export default function HomePage() {
       <div className="ph-hero-copy">
         <p className="ph-eyebrow"><span/> IT consulting &amp; engineering</p>
         <h1>Technology built<br className="ph-desktop-break"/> for <em>business.</em></h1>
-        <p className="ph-hero-lead">We design, develop and secure digital solutions that help organizations modernize, operate with confidence and grow.</p>
+        <p className="ph-hero-lead">We design, develop and secure custom software, websites and cloud solutions that help organizations modernize, operate with confidence and grow.</p>
         <div className="ph-action-row"><Link to="/services" className="ph-button">Explore our services <Arrow/></Link><Link to="/about" className="ph-button ph-button-outline">Get to know us</Link></div>
         <div className="ph-hero-note"><span className="ph-red-line"/> Software. Cloud. Security. <span className="ph-note-divider"/> Built with purpose.</div>
       </div>

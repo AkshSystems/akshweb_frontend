@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api.js";
 import { PageHero, Arrow, EmptyState } from "../components/premium/Design.jsx";
+import { SeoHead } from "../seo/SeoHead.jsx";
+import { jobMeta, pendingMeta } from "../seo/metadata.js";
 import { isOpen } from "../components/premium/usePublicData.js";
 
 const initialForm={name:"",email:"",phone:"",resumeUrl:"",coverLetter:""};
@@ -51,11 +53,13 @@ export default function JobDetailPage(){
     }).catch(()=>{if(!controller.signal.aborted)setState({job:null});});
     return ()=>controller.abort();
   },[id]);
-  if(state.loading) return <section className="ph-section"><div className="ph-container" role="status">Loading job details…</div></section>;
-  if(!state.job) return <section className="ph-section"><div className="ph-container"><EmptyState title="Position unavailable" text="This role may have been removed." to="/career" action="All opportunities"/></div></section>;
+  const path="/career/"+encodeURIComponent(id);
+  if(state.loading) return <><SeoHead data={pendingMeta(path)}/><section className="ph-section"><div className="ph-container" role="status">Loading job details…</div></section></>;
+  if(!state.job) return <><SeoHead data={jobMeta(path,null)}/><section className="ph-section"><div className="ph-container"><EmptyState title="Position unavailable" text="This role may have been removed." to="/career" action="All opportunities"/></div></section></>;
   const job=state.job, open=isOpen(job), external=validExternal(job.apply_url||job.applyUrl);
   const details=[["Department",job.department],["Location",job.location],["Employment",job.employment_type||job.employmentType],["Experience",job.experience_required||job.experienceRequired],["Salary range",job.salary_range||job.salaryRange]].filter(([,v])=>v);
   return <>
+    <SeoHead data={jobMeta(path,job)}/>
     <PageHero label="Careers" title={job.title} text={[job.department, job.location,job.employment_type||job.employmentType].filter(Boolean).join(" · ") || "AKSH Systems"}>
       {open&&<a className="ph-button" href="#apply">Apply for this role <Arrow/></a>}
     </PageHero>

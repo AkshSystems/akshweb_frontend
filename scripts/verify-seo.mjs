@@ -1,0 +1,26 @@
+import { readFileSync,existsSync } from "node:fs";
+import assert from "node:assert/strict";
+import { STATIC_PATHS,SITE,staticMeta } from "../src/seo/metadata.js";
+const read=p=>readFileSync("dist/"+p,"utf8");
+const sitemap=read("sitemap.xml");
+for(const path of STATIC_PATHS){
+  const html=read(path==="/"?"index.html":path.slice(1)+".html");
+  assert.ok(html.includes('<link rel="canonical" href="'+SITE+path+'"/>'),path+" canonical");
+  assert.ok(html.includes('data-prerendered="'+path+'"'),path+" SSR");
+  assert.match(html,/<h1[ >]/,path+" h1");
+  assert.match(html,/<script id="aksh-schema" type="application\/ld\+json">/,path+" schema");
+  assert.ok(sitemap.includes("<loc>"+SITE+path+"</loc>"),path+" sitemap");
+  assert.ok(html.includes('name="description"'),path+" description");
+  assert.ok(html.includes('property="og:image"'),path+" social image");
+  assert.ok(html.includes("index, follow"),path+" indexable");
+  // Verify build-emitted assets used by metadata and prerendered content exist.
+  for(const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g))assert.ok(existsSync("dist"+m[1]),"Missing "+m[1]);
+  assert.ok(staticMeta(path).title.length>10);
+}
+assert.match(read("admin.html"),/noindex/);
+assert.match(read("404.html"),/noindex/);
+assert.doesNotMatch(read("app-shell.html"),/rel="canonical"|name="robots"/);
+assert.doesNotMatch(sitemap,/\/admin|\/app-shell|\/404/);
+assert.match(read("robots.txt"),/Sitemap: https:\/\/akshsystems.com\/sitemap.xml/);
+assert.ok(existsSync("dist/seo-cover.webp")&&existsSync("dist/aksh-logo.png"));
+console.log("SEO build verified — 14 HTML pages, canonical URLs, structured data, assets and sitemaps");

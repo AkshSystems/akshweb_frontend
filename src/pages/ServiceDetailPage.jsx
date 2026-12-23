@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
 import { serviceDetails } from "../content/serviceDetails.js";
 import { PageHero, SectionHead, CTA, EmptyState, Arrow } from "../components/premium/Design.jsx";
+import { SeoHead } from "../seo/SeoHead.jsx";
+import { excluded } from "../seo/metadata.js";
 import { isActive } from "../components/premium/usePublicData.js";
 import { api } from "../services/api.js";
 
@@ -143,6 +145,6 @@ export function CatalogDetailPage() {
       .catch(()=>{if(!controller.signal.aborted)setState({service:null});});
     return ()=>controller.abort();
   },[id]);
-  if(state.loading)return <section className="ph-section"><div className="ph-container" role="status">Loading service…</div></section>;
-  return state.service?<ServiceDetail service={state.service}/>:<section className="ph-section"><div className="ph-container"><EmptyState title="Service unavailable" text="This service may no longer be published." to="/services" action="All services"/></div></section>;
+  if(state.loading)return <><SeoHead data={excluded("Service catalog")}/><section className="ph-section"><div className="ph-container" role="status">Loading service…</div></section></>;
+  return <><SeoHead data={excluded(state.service?.title||"Service unavailable")}/>{state.service?<ServiceDetail service={state.service}/>:<section className="ph-section"><div className="ph-container"><EmptyState title="Service unavailable" text="This service may no longer be published." to="/services" action="All services"/></div></section>}</>;
 }
