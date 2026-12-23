@@ -75,8 +75,8 @@ export function ContactHighlightSection() {
                   fontSize: '1.2rem' 
                 }}>📍</div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Global Base</h4>
-                  <p style={{ margin: 0, fontWeight: 600, color: '#fff' }}>Bangalore, Karnataka, India</p>
+                  <h4 style={{ margin: 0, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>Based in</h4>
+                  <p style={{ margin: 0, fontWeight: 600, color: '#fff' }}>India</p>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>

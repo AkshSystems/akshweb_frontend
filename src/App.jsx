@@ -29,6 +29,7 @@ export default function App() {
           <Route path="blogs/:id" element={<BlogDetailPage />} />
           <Route path="contact" element={<ContactPage />} />
           <Route path="career" element={<CareerPage />} />
+          <Route path="careers" element={<Navigate to="/career" replace />} />
           <Route path="career/:id" element={<JobDetailPage />} />
           <Route path="home" element={<Navigate to="/" replace />} />
           <Route path="*" element={<NotFoundPage />} />

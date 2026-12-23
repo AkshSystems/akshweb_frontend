@@ -19,8 +19,8 @@ const createRules = [
     .trim()
     .notEmpty()
     .withMessage("jobId is required")
-    .isMongoId()
-    .withMessage("jobId must be a valid Mongo ID"),
+    .isUUID()
+    .withMessage("jobId must be a valid UUID"),
   body("name")
     .trim()
     .notEmpty()
