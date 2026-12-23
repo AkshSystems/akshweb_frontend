@@ -19,12 +19,13 @@ export default function ScrollMotion() {
     const main = document.querySelector(".ph-main");
     if (!main || !("IntersectionObserver" in window)) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let observer, mutations, seen;
+    let observer, mutations, seen, frame = 0;
     function stop() {
       observer?.disconnect();
       mutations?.disconnect();
       main.querySelectorAll(".ph-motion-entered").forEach(node => node.classList.remove("ph-motion-entered"));
       delete main.dataset.phMotion;
+      delete main.dataset.phMotionRoute;
     }
     function start() {
       stop();
@@ -61,11 +62,20 @@ export default function ScrollMotion() {
       });
       mutations.observe(main, { childList: true, subtree: true });
       main.dataset.phMotion = "enabled";
+      main.dataset.phMotionRoute = pathname;
     }
-    start();
-    preference.addEventListener("change", start);
+    // Wait until MainLayout has restored scroll position after a route change.
+    function schedule() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (preference.matches) { stop(); return; }
+      frame = requestAnimationFrame(() => { frame = 0; start(); });
+    }
+    schedule();
+    preference.addEventListener("change", schedule);
     return () => {
-      preference.removeEventListener("change", start);
+      preference.removeEventListener("change", schedule);
+      if (frame) cancelAnimationFrame(frame);
       stop();
     };
   }, [pathname]);
