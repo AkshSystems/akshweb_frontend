@@ -93,7 +93,7 @@ async function checkViewport(browser, width, height) {
     for (const slug of slugs) {
       await check("/services/" + slug, page.getByRole("heading", { name: "Frequently asked questions" }));
       await page.getByRole("navigation", {name:"Service page contents"}).getByRole("link", {name:"FAQ", exact:true}).click();
-      await page.waitForURL("**#svc-faq");
+      await page.waitForURL(/#svc-faq$/);
       const faq = page.locator(".ph-svc-faq-list details").first();
       await faq.locator("summary").click();
       assert.equal(await faq.getAttribute("open"), "");
@@ -229,7 +229,7 @@ async function checkCinematicMotion(browser) {
       await page.waitForFunction(()=>document.querySelector(".cine-track").dataset.activeScene==="modernize");
       await page.locator('.cine-visual img[data-current="true"]').evaluate(img=>img.decode());
       await page.getByRole("link",{name:"Skip to solutions"}).click();
-      await page.waitForURL("**#cine-solutions");
+      await page.waitForURL(/#cine-solutions$/);
       await page.waitForFunction(()=>document.querySelector("#cine-solutions").getBoundingClientRect().top < window.innerHeight);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),true);
       assert.deepEqual(errors,[]);
