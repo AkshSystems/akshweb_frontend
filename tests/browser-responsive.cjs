@@ -13,6 +13,7 @@ const slugs = ["software-engineering", "web-development", "mobile-app-developmen
 
 async function checkViewport(browser, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width <= 1024 });
+  await context.addInitScript(()=>localStorage.setItem("aksh.analytics-consent.v1",JSON.stringify({choice:"declined",expires:Date.now()+86400000})));
   const contacts = [], applications = [], errors = [];
   let contactMode = "success";
   await context.route("**/*", async route => {
@@ -201,6 +202,7 @@ async function checkScrollMotion(browser) {
   for (const [width, height] of [[390,844], [768,1024], [1440,960]]) {
     const context = await browser.newContext({ viewport:{width,height}, reducedMotion:"no-preference", hasTouch:width<1025 });
     try {
+      await context.addInitScript(()=>localStorage.setItem("aksh.analytics-consent.v1",JSON.stringify({choice:"declined",expires:Date.now()+86400000})));
       await context.route("**/*", route => {
         const url = new URL(route.request().url());
         if (url.origin !== base) return route.abort();
@@ -250,10 +252,41 @@ async function checkScrollMotion(browser) {
   }
 }
 
+async function checkConsent(browser) {
+  for (const width of [390,1440]) {
+    const context=await browser.newContext({viewport:{width,height:844}});
+    const outbound=[];
+    try {
+      await context.route("**/*",route=>{
+        const u=new URL(route.request().url());
+        if(u.origin!==base) { if(u.hostname.includes("googletagmanager")||u.hostname.includes("google-analytics"))outbound.push(u.hostname);return route.abort(); }
+        if(u.pathname.startsWith("/api/"))return route.fulfill({status:200,contentType:"application/json",body:"[]"});
+        return route.continue();
+      });
+      const page=await context.newPage();
+      await page.goto(base+"/");
+      const notice=page.getByRole("complementary",{name:"Analytics preferences"});
+      await notice.waitFor();
+      await notice.getByRole("button",{name:"Decline analytics"}).click();
+      await notice.waitFor({state:"hidden"});
+      await page.reload();
+      await page.getByRole("button",{name:"Cookie preferences"}).click();
+      await notice.getByRole("button",{name:"Accept analytics"}).click();
+      await notice.waitFor({state:"hidden"});
+      await page.getByRole("button",{name:"Cookie preferences"}).click();
+      await notice.getByRole("button",{name:"Decline analytics"}).click();
+      await notice.waitFor({state:"hidden"});
+      assert.deepEqual(outbound,[],"Local previews must not contact Google Analytics");
+      console.log("PASS: Cookie preferences "+width+"px (decline, persist, accept, withdraw, no preview tracking)");
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 960]]) await checkViewport(browser, width, height);
     await checkScrollMotion(browser);
+    await checkConsent(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

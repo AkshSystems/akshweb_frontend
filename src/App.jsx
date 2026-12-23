@@ -10,6 +10,7 @@ import HomePage from "./pages/HomePage.jsx";
 import { TermsPage, PoliciesPage } from "./pages/LegalPage.jsx";
 import JobDetailPage from "./pages/JobDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
+import { AnalyticsControls } from "./analytics/AnalyticsControls.jsx";
 import { RouteSeo } from "./seo/SeoHead.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
 import ServiceDetailPage, {CatalogDetailPage} from "./pages/ServiceDetailPage.jsx";
@@ -17,7 +18,7 @@ import ServiceDetailPage, {CatalogDetailPage} from "./pages/ServiceDetailPage.js
 const AdminDashboardPage=lazy(()=>import("./pages/AdminDashboardPage.jsx"));
 function ContactRoute(){const {search}=useLocation();return <ContactPage key={search}/>;}
 export function AppRoutes(){
-  return <><RouteSeo/><Routes>
+  return <><RouteSeo/><AnalyticsControls/><Routes>
     <Route path="admin" element={<Suspense fallback={<p className="admin-loading" role="status">Loading admin dashboard…</p>}><AdminDashboardPage/></Suspense>}/>
     <Route element={<MainLayout/>}>
       <Route index element={<HomePage/>}/>

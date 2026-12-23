@@ -13,7 +13,7 @@ export function AppFooter() {
         <div><h2>Company</h2><ul><li><Link to="/about">About us</Link></li><li><Link to="/career">Careers</Link></li><li><Link to="/blogs">Insights</Link></li><li><Link to="/contact">Contact</Link></li></ul></div>
         <div><h2>Connect</h2><ul><li><Link to={enquiryHref("Project consultation")}>Discuss a project</Link></li><li><Link to={enquiryHref("Website feedback")}>Leave feedback</Link></li><li><Link to={enquiryHref("Support enquiry")}>Support</Link></li></ul></div>
       </div>
-      <div className="ph-footer-base"><p>© {new Date().getFullYear()} AKSH Systems Private Limited.</p><nav aria-label="Legal and administrative links" className="ph-footer-legal"><Link to="/terms-and-conditions">Terms &amp; Conditions</Link><Link to="/policies">Policies</Link><Link to="/admin">Admin access</Link></nav></div>
+      <div className="ph-footer-base"><p>© {new Date().getFullYear()} AKSH Systems Private Limited.</p><nav aria-label="Legal and administrative links" className="ph-footer-legal"><Link to="/terms-and-conditions">Terms &amp; Conditions</Link><Link to="/policies">Policies</Link><button type="button" onClick={()=>window.dispatchEvent(new Event("aksh:analytics-preferences"))}>Cookie preferences</button><Link to="/admin">Admin access</Link></nav></div>
     </div>
   </footer>;
 }
