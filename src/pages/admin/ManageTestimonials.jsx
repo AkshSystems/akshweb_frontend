@@ -89,9 +89,9 @@ export default function ManageTestimonials() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Testimonials ({items.length})</Typography>
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           <Button 
             startIcon={<RefreshIcon sx={loading ? { animation: `${spin} 1s linear infinite` } : {}} />} 
             onClick={load} 
@@ -129,7 +129,7 @@ export default function ManageTestimonials() {
 
       {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
 
-      <TableContainer sx={{ bgcolor: 'transparent' }}>
+      <TableContainer sx={{ bgcolor: 'transparent', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
           <TableHead sx={{ bgcolor: '#0D1117' }}>
             <TableRow>

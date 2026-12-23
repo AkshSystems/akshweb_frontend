@@ -3,11 +3,11 @@ import {
   Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, 
   AppBar, Toolbar, Typography, Button, Container, Paper, 
   TextField, Alert, CircularProgress, CssBaseline, ThemeProvider, createTheme, 
-  Avatar
+  Avatar, IconButton, useMediaQuery
 } from "@mui/material";
 import { 
   Settings, PostAdd, Comment, Work, ContactMail, Logout, 
-  AccountCircle, AssignmentInd
+  AccountCircle, AssignmentInd, Menu as MenuIcon
 } from "@mui/icons-material";
 import { api, getAdminToken, setAdminToken } from "../services/api.js";
 import ManageServices from "./admin/ManageServices.jsx";
@@ -222,18 +222,18 @@ function LoginScreen({ onLogin }) {
 
   return (
     <Box sx={{ 
-      height: '100vh', 
-      width: '100vw', 
+      minHeight: '100dvh',
+      width: '100%',
+      py: { xs: 3, sm: 5 }, 
       display: 'flex', 
       alignItems: 'center', 
       justifyContent: 'center',
       background: 'radial-gradient(circle at center, #1e1b4b 0%, #080B12 70%)',
       position: 'relative',
-      overflow: 'hidden'
+      overflow: 'visible'
     }}>
-      <Box sx={{ position: 'absolute', inset: 0, opacity: 0.03, background: 'url("https://www.transparenttextures.com/patterns/carbon-fibre.png")' }} />
       <Container maxWidth="xs" sx={{ position: 'relative', zIndex: 1 }}>
-        <Paper elevation={0} sx={{ p: 5, width: '100%', textAlign: 'center', backgroundColor: '#111827', border: '1px solid #1F2937' }}>
+        <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, width: '100%', textAlign: 'center', backgroundColor: '#111827', border: '1px solid #1F2937' }}>
           <Box sx={{ mb: 4 }}>
             <Typography variant="h5" sx={{ mb: 1, fontWeight: 950 }}>AKSH <span style={{ color: '#00D4FF' }}>SYSTEMS</span></Typography>
             <Typography variant="body2" sx={{ color: '#6B7280', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '0.1em' }}>Management Console</Typography>
@@ -267,6 +267,9 @@ export default function AdminDashboardPage() {
   const [token, setToken] = useState(() => getAdminToken());
   const [admin, setAdmin] = useState(null);
   const [section, setSection] = useState("services");
+  const compact = useMediaQuery(theme.breakpoints.down("md"));
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { if (!compact) setMenuOpen(false); }, [compact]);
 
   useEffect(() => {
     if (!token) { setAdmin(null); return; }
@@ -294,14 +297,17 @@ export default function AdminDashboardPage() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box sx={{ display: 'flex', bgcolor: 'background.default', minHeight: '100vh' }}>
-        <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1, backgroundColor: '#0D1117', color: 'text.primary', boxShadow: 'none', borderBottom: '1px solid #1F2937' }}>
-          <Toolbar sx={{ justifyContent: 'space-between', minHeight: '56px !important', height: 56 }}>
-            <Typography variant="h6" noWrap component="div" sx={{ color: 'white', fontWeight: 800, letterSpacing: '-0.5px', display: 'flex', alignItems: 'center' }}>
-              AKSH <span style={{ color: '#FF2D2D', marginLeft: '4px' }}>SYSTEMS</span> <span style={{ fontWeight: 400, fontSize: '0.7rem', color: '#6B7280', marginLeft: 8, padding: '2px 6px', backgroundColor: '#1F2937', borderRadius: '4px', textTransform: 'uppercase' }}>CPANEL</span>
-            </Typography>
+        <AppBar position="fixed" sx={{ zIndex: (theme) => compact ? theme.zIndex.appBar : theme.zIndex.drawer + 1, backgroundColor: '#0D1117', color: 'text.primary', boxShadow: 'none', borderBottom: '1px solid #1F2937' }}>
+          <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: '56px !important', height: 56, px: { xs: 1, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, gap: 0.5 }}>
+              {compact && <IconButton aria-label="Open admin navigation" aria-expanded={menuOpen} color="inherit" onClick={() => setMenuOpen(true)}><MenuIcon /></IconButton>}
+              <Typography variant="h6" noWrap component="div" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, color: 'white', fontWeight: 800, letterSpacing: '-0.5px', display: 'flex', alignItems: 'center' }}>
+              AKSH <span style={{ color: '#FF2D2D', marginLeft: '4px' }}>SYSTEMS</span> <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, fontWeight: 400, fontSize: '0.7rem', color: '#9CA3AF', ml: 1, px: 0.75, py: 0.25, bgcolor: '#1F2937', borderRadius: 1 }}>CPANEL</Box>
+              </Typography>
+            </Box>
             {admin && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Box sx={{ textAlign: 'right' }}>
+                <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' }, minWidth: 0 }}>
                   <Typography variant="caption" display="block" sx={{ color: '#6B7280', fontWeight: 500 }}>Authenticated as</Typography>
                   <Typography variant="body2" sx={{ fontWeight: 700, color: '#F9FAFB' }}>{admin.name}</Typography>
                 </Box>
@@ -314,9 +320,12 @@ export default function AdminDashboardPage() {
         </AppBar>
 
         <Drawer
-          variant="permanent"
+          variant={compact ? "temporary" : "permanent"}
+          open={compact ? menuOpen : true}
+          onClose={() => setMenuOpen(false)}
+          ModalProps={compact ? { keepMounted: true } : undefined}
           sx={{
-            width: drawerWidth,
+            width: compact ? 0 : drawerWidth,
             flexShrink: 0,
             ['& .MuiDrawer-paper']: { 
               width: drawerWidth, 
@@ -327,8 +336,8 @@ export default function AdminDashboardPage() {
             },
           }}
         >
-          <Toolbar sx={{ minHeight: '56px !important' }} />
-          <Box sx={{ overflow: 'auto', mt: 3, display: 'flex', flexDirection: 'column', height: 'calc(100% - 56px)' }}>
+          {!compact && <Toolbar sx={{ minHeight: '56px !important' }} />}
+          <Box sx={{ overflow: 'auto', mt: 3, display: 'flex', flexDirection: 'column', height: compact ? '100%' : 'calc(100% - 56px)' }}>
             <List sx={{ px: 1, flexGrow: 1 }}>
               {NAV.map((item) => {
                 const isActive = section === item.key;
@@ -336,7 +345,7 @@ export default function AdminDashboardPage() {
                   <ListItem key={item.key} disablePadding sx={{ mb: 0.5 }}>
                     <ListItemButton 
                       selected={isActive}
-                      onClick={() => setSection(item.key)}
+                      onClick={() => { setSection(item.key); setMenuOpen(false); }}
                       sx={{ 
                         borderRadius: '8px',
                         py: 1,
@@ -371,7 +380,7 @@ export default function AdminDashboardPage() {
                 fullWidth 
                 variant="text" 
                 startIcon={<Logout />}
-                onClick={() => { setAdminToken(null); setToken(null); }}
+                onClick={() => { setMenuOpen(false); setAdminToken(null); setToken(null); }}
                 sx={{ 
                   borderRadius: 2, 
                   color: '#6B7280', 
@@ -393,10 +402,10 @@ export default function AdminDashboardPage() {
           </Box>
         </Drawer>
 
-        <Box component="main" sx={{ flexGrow: 1, p: 4, bgcolor: '#080B12', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: compact ? '100%' : `calc(100% - ${drawerWidth}px)`, p: { xs: 1.5, sm: 3, md: 4 }, bgcolor: '#080B12', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
           <Toolbar sx={{ minHeight: '56px !important' }} />
-          <Container maxWidth="xl" sx={{ p: 0, mt: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ mb: 4, display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Container maxWidth="xl" disableGutters sx={{ minWidth: 0, p: 0, mt: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ mb: { xs: 2, md: 4 }, display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
               <Box sx={{ 
                 p: 1.25, 
                 borderRadius: '8px', 
@@ -409,11 +418,11 @@ export default function AdminDashboardPage() {
               }}>
                 {NAV.find(n => n.key === section)?.icon}
               </Box>
-              <Typography variant="h5" sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700 }}>
+              <Typography variant="h5" sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: { xs: '1.16rem', sm: '1.5rem' }, overflowWrap: 'anywhere' }}>
                 {SECTION_TITLES[section]}
               </Typography>
             </Box>
-            <Paper elevation={0} sx={{ p: 0, borderRadius: '12px', overflow: 'hidden', bgcolor: '#111827', border: '1px solid #1F2937', flexGrow: 1 }}>
+            <Paper elevation={0} sx={{ p: 0, borderRadius: '12px', minWidth: 0, maxWidth: '100%', overflow: 'hidden', bgcolor: '#111827', border: '1px solid #1F2937', flexGrow: 1 }}>
               {section === "services"     && <ManageServices />}
               {section === "blogs"        && <ManageBlogs />}
               {section === "testimonials" && <ManageTestimonials />}

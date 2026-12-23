@@ -14,7 +14,7 @@ export function MainLayout() {
   return <div className="public-site">
     <a className="ph-skip" href="#main-content">Skip to content</a>
     <Navbar/>
-    <main id="main-content" className="ph-main"><Outlet/></main>
+    <main id="main-content" className="ph-main" tabIndex={-1}><Outlet/></main>
     <AppFooter/>
   </div>;
 }

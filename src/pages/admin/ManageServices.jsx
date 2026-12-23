@@ -93,9 +93,9 @@ export default function ManageServices() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: 3, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Services ({items.length})</Typography>
-        <Stack direction="row" spacing={1.5}>
+        <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           <Button 
             startIcon={<RefreshIcon sx={loading ? { animation: `${spin} 1s linear infinite` } : {}} />} 
             onClick={load} 
@@ -133,7 +133,7 @@ export default function ManageServices() {
 
       {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
 
-      <Box sx={{ p: 3, flexGrow: 1, overflow: 'auto' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, flexGrow: 1, overflow: 'auto' }}>
         {loading && items.length === 0 ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}><CircularProgress size={30} /></Box>
         ) : items.length === 0 ? (
@@ -141,7 +141,7 @@ export default function ManageServices() {
         ) : (
           <Grid container spacing={3}>
             {items.map((doc) => (
-              <Grid item xs={12} sm={6} md={4} key={doc._id}>
+              <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={doc._id}>
                 <Paper sx={{ 
                   p: 3, 
                   height: '100%', 
@@ -234,7 +234,7 @@ export default function ManageServices() {
                         color="primary"
                       />
                     </Box>
-                    <Stack direction="row" spacing={1.5}>
+                    <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>Order: <strong>{doc.sortOrder}</strong></Typography>
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>Created: <strong>{fmtDate(doc.createdAt)}</strong></Typography>
                     </Stack>
