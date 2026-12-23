@@ -5,12 +5,15 @@ export async function createApplication(req, res) {
   const { jobId, name, email, phone, resumeUrl, coverLetter } = req.body;
 
   // Verify job exists
-  const { data: job } = await supabase
+  const { data: job, error: jobError } = await supabase
     .from("jobs")
     .select("id, is_open")
     .eq("id", jobId)
     .maybeSingle();
 
+  if (jobError) {
+    throw new Error("Could not verify job availability");
+  }
   if (!job) {
     const err = new Error("Job position not found");
     err.status = 404;

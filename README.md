@@ -13,7 +13,7 @@ Node.js 24, npm, and an existing Supabase project are required.
 
 ## SMTP and contact flow
 
-The SMTP defaults in the example are GoDaddy Professional Email powered by Titan (port 465 implicit TLS); confirm the settings for your mailbox. The SMTP username and From address must be authorized by your provider. Set MAIL_NOTIFY_TO to the company inbox and MAIL_REPLY_TO to the address customers should use.
+The example uses Brevo SMTP relay on port 587 with required STARTTLS. Use your Brevo SMTP login and SMTP key (not the webmail password or an HTTP API key). Verify the sending address/domain in Brevo. Other SMTP providers remain supported with their own confirmed settings. The SMTP username and From address must be authorized by your provider. Set MAIL_NOTIFY_TO to the company inbox and MAIL_REPLY_TO to the address customers should use.
 
 Every contact request first saves a Supabase `contacts` record. It then awaits two independent messages: a fixed acknowledgement to the customer, and an internal enquiry notification to MAIL_NOTIFY_TO, with Reply-To set to the customer's address. A 201 response includes `emailDelivery.customer` and `emailDelivery.company` as accepted/failed. SMTP acceptance is not a guarantee of inbox delivery. Failed mail never erases the stored record. Review failed delivery logs and the admin contacts dashboard; no automatic retry (a timeout can be ambiguous). Public responses never include SMTP credentials or raw errors. A bounded process-local contact submission throttle limits repeated acknowledgements to the same recipient and overall request volume; for a multi-instance or high-traffic site, add a distributed abuse-control service or CAPTCHA.
 
@@ -21,21 +21,21 @@ If SMTP returns 535 at AUTH PLAIN, optionally set MAIL_AUTH_METHOD=LOGIN for a s
 
 Run `npm run verify:smtp` from the root on the **actual deployment host** to test TCP, TLS and authentication without sending a message. Then submit a clearly labelled test using an inbox you control. Check the Supabase record, both recipients' inboxes/spam, and provider delivery logs. Configure SPF/DKIM/DMARC through your mail provider; preserve current MX records.
 
-## Commercial hosting without a paid Render plan
+## Commercial-compatible VM deployment
 
-Render free blocks SMTP submission ports, so code/config changes alone cannot restore email there. A candidate is an Oracle Cloud Infrastructure Always Free VM (subject to eligibility, availability, quotas, inactivity reclamation and provider terms). Use only resources labelled Always Free; do not upgrade or enable paid resources. A personally/company-owned always-on Linux host with TLS and permitted SMTP egress can use the same Docker setup. Neither option guarantees availability or delivery.
+A candidate is an Oracle Cloud Infrastructure Always Free VM (subject to eligibility, availability, quotas, inactivity reclamation and provider terms). Use only resources labelled Always Free; do not upgrade or enable paid resources. A personally/company-owned always-on Linux host with TLS and permitted SMTP egress can use the same Docker setup. Neither option guarantees availability or delivery.
 
 ### VM deployment (default recommended route)
 
-- Provision a Linux VM with Docker Engine and the Compose v2 plugin, public HTTPS access, and verify outbound 465 connectivity. Keep SSH restricted and use key auth. Allocate only eligible free resources.
+- Provision a Linux VM with Docker Engine and the Compose v2 plugin, public HTTPS access, and verify outbound connectivity on the configured SMTP port (587 for Brevo). Keep SSH restricted and use key auth. Allocate only eligible free resources.
 - Clone the repo to `~/akshweb_frontend`; check out the desired commit. Copy `.env.example` to `.env` and set SITE_DOMAIN to an owned, temporary test subdomain pointing at this machine. Copy and configure `backend/.env` as above; chmod 600 on both env files.
 - Start `docker compose up -d --build --wait`. Caddy provides HTTPS when the domain resolves and ports 80/443 are reachable. Only Caddy is exposed; the Node API is private behind it.
 - Run `docker compose exec web node backend/scripts/verify-smtp.js` to verify mail. Confirm /api/health and /api/ready over HTTPS. Perform the two-inbox contact test and test admin sign-in.
-- Once verified, update only the website A/AAAA/CNAME DNS records and SITE_DOMAIN (for both apex and www, comma-separated). Do not change MX, SPF, DKIM or other mail records. Remove the old Render URL from VITE_API_URL; new builds default to same-origin API. Keep the old site/service available until cutover and rollback are verified.
+- Once verified, update only the website A/AAAA/CNAME DNS records and SITE_DOMAIN (for both apex and www, comma-separated). Do not change MX, SPF, DKIM or other mail records. The frontend always calls same-origin /api/; no external API URL is required. Keep the old site/service available until cutover and rollback are verified.
 
 ## Vercel-compatible deployment (optional)
 
-The Vite build and one Node function in `api/index.js` are configured in vercel.json; API rewrites precede the SPA fallback. Keep the Vercel project root at this repository root. Deploy only on a Vercel plan that permits commercial websites; Hobby is for personal, non-commercial use. Configure all backend variables in project environment settings, excluding PORT and without VITE_ prefixes. Remove VITE_API_URL (unless intentionally using an external API). Verify SMTP, DB readiness, both emails, and deep links before switching DNS. No SMTP on the Edge runtime.
+The Vite build and one Node function in `api/index.js` are configured in vercel.json; API rewrites precede the SPA fallback. Keep the Vercel project root at this repository root. Deploy only on a Vercel plan that permits commercial websites; Hobby is for personal, non-commercial use. Configure all backend variables in project environment settings, excluding PORT and without VITE_ prefixes. Remove any legacy VITE_API_URL setting; it is no longer read by the client. Verify SMTP, DB readiness, both emails, and deep links before switching DNS. No SMTP on the Edge runtime.
 
 ## CI/CD
 

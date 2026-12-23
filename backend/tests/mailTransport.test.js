@@ -10,7 +10,7 @@ const input = { to: "visitor@example.com", subject: "Thanks", html: "<p>Hello</p
 const logger = { log() {}, error() {} };
 
 test("always selects SMTP even if obsolete variables remain", () => {
-  const settings = readMailConfig({ MAIL_PROVIDER: "resend", RESEND_API_KEY: "mock", RENDER: "true" });
+  const settings = readMailConfig({ MAIL_PROVIDER: "resend", RESEND_API_KEY: "mock" });
   assert.equal(settings.provider, "smtp");
   assert.equal("resendApiKey" in settings, false);
   assert.equal(readMailConfig({ MAIL_PORT: "465" }).secure, true);

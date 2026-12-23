@@ -1,4 +1,4 @@
-// A sleeping hosting instance may take longer than regular API requests.
+// API cold starts and SMTP delivery attempts may take longer than regular requests.
 export const CONTACT_TIMEOUT_MS = 90_000;
 
 export function isContactSubmission(config) {
