@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { AppFooter } from "./AppFooter.jsx";
 import { Navbar } from "./Navbar.jsx";
 
-const titles = { "/": "Technology built for business", "/about": "About us", "/services": "Services", "/blogs": "Insights", "/career": "Careers", "/contact": "Contact" };
+const titles = { "/": "Technology built for business", "/about": "About us", "/services": "Services", "/blogs": "Insights", "/career": "Careers", "/contact": "Contact", "/terms-and-conditions": "Terms & Conditions", "/policies": "Policies" };
 export function MainLayout() {
   const { pathname, hash } = useLocation();
   useEffect(() => {

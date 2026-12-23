@@ -7,6 +7,7 @@ import BlogsPage from "./pages/BlogsPage.jsx";
 import CareerPage from "./pages/CareerPage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import { TermsPage, PoliciesPage } from "./pages/LegalPage.jsx";
 import JobDetailPage from "./pages/JobDetailPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import ServicesPage from "./pages/ServicesPage.jsx";
@@ -26,6 +27,9 @@ export default function App(){
       <Route path="blogs" element={<BlogsPage/>}/>
       <Route path="blogs/:id" element={<BlogDetailPage/>}/>
       <Route path="contact" element={<ContactRoute/>}/>
+      <Route path="terms-and-conditions" element={<TermsPage/>}/>
+      <Route path="terms" element={<Navigate to="/terms-and-conditions" replace/>}/>
+      <Route path="policies" element={<PoliciesPage/>}/>
       <Route path="career" element={<CareerPage/>}/>
       <Route path="career/:id" element={<JobDetailPage/>}/>
       <Route path="careers" element={<Navigate to="/career" replace/>}/>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
 import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
 import "./contact.css";
@@ -130,6 +130,7 @@ export default function ContactPage() {
                   onChange={(e) => update("message", e.target.value)}
                 />
               </label>
+              <p className="ph-form-note">We use your details to respond to your enquiry. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link> before submitting.</p>
               <button type="submit" className="contact-submit" disabled={submitting}>
                 {submitting ? "Sending…" : "Send message"}
               </button>

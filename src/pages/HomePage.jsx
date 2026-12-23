@@ -31,7 +31,7 @@ function QuickEnquiry() {
     <label>Email<input name="email" required maxLength={254} autoComplete="email" type="email" value={form.email} onChange={e => setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label>
     <label>Message<textarea name="message" required rows={4} maxLength={10000} value={form.message} onChange={e => setForm({...form,message:e.target.value})} placeholder="Your project, question or challenge"/></label>
     <button className="ph-button" disabled={submitting}>{submitting?"Sending…":"Send message"}<Arrow/></button>
-    <p className="ph-form-note">Your information is used to respond to your enquiry.</p>
+    <p className="ph-form-note">Your information is used to respond to your enquiry. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link>.</p>
   </form>;
 }
 function PublishedContent() {
