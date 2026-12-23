@@ -68,6 +68,8 @@ async function checkViewport(browser, width, height) {
   try {
     await check("/");
     await page.locator(".ph-hero-media img").evaluate(img => img.decode());
+    assert.equal(await page.locator(".ph-motion-entered").count(), 0);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
     if (width <= 1024) {
       const toggle = page.getByRole("button", { name: "Open navigation menu" });
       await toggle.click();
@@ -190,9 +192,63 @@ async function checkViewport(browser, width, height) {
   }
 }
 
+async function checkScrollMotion(browser) {
+  for (const [width, height] of [[390,844], [768,1024], [1440,960]]) {
+    const context = await browser.newContext({ viewport:{width,height}, reducedMotion:"no-preference", hasTouch:width<1025 });
+    try {
+      await context.route("**/*", route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== base) return route.abort();
+        if (url.pathname.startsWith("/api/")) return route.fulfill({ status:200, contentType:"application/json", body:"[]" });
+        return route.continue();
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", err => errors.push(err.message));
+      await page.goto(base + "/");
+      await page.locator('.ph-main[data-ph-motion="enabled"]').waitFor();
+      await page.locator(".ph-hero-media img").evaluate(img=>img.decode());
+      await page.evaluate(()=>document.fonts.ready);
+      assert.equal(await page.locator(".ph-hero.ph-hero-executive").count(),1);
+      assert.equal(await page.locator(".ph-hero .ph-motion-entered").count(),0);
+      const card = page.locator(".ph-service-card").last();
+      await card.waitFor({state:"attached"});
+      const initial = await card.evaluate(el => ({
+        opacity:getComputedStyle(el).opacity,
+        top:el.getBoundingClientRect().top,
+        documentHeight:document.documentElement.scrollHeight
+      }));
+      assert.equal(initial.opacity,"1","Offscreen content must not be hidden");
+      assert.ok(initial.top >= height,"Test card should start below fold");
+      assert.equal(await card.evaluate(el=>el.classList.contains("ph-motion-entered")),false);
+      await card.evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-180,behavior:"instant"}));
+      await page.waitForFunction(()=>document.querySelector(".ph-service-card:last-child")?.classList.contains("ph-motion-entered"));
+      assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),"ph-scroll-enter");
+      // Motion can be turned off in place; geometry and content remain unchanged.
+      await page.emulateMedia({reducedMotion:"reduce"});
+      await page.waitForFunction(()=>!document.querySelector(".ph-main").hasAttribute("data-ph-motion"));
+      assert.equal(await page.locator(".ph-motion-entered").count(),0);
+      assert.equal(await card.evaluate(el=>getComputedStyle(el).opacity),"1");
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),initial.documentHeight);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      await page.locator('.ph-main[data-ph-motion="enabled"]').waitFor();
+      await card.click();
+      await page.waitForURL("**/services/ai-automation");
+      await page.locator('.ph-main[data-ph-motion-route="/services/ai-automation"]').waitFor();
+      const faqHeading = page.getByRole("heading",{name:"Frequently asked questions"});
+      await faqHeading.evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-180,behavior:"instant"}));
+      await page.waitForFunction(()=>document.querySelector("#svc-faq")?.classList.contains("ph-motion-entered"));
+      assert.deepEqual(errors,[]);
+      console.log("PASS: Premium Hybrid motion "+width+"×"+height+" (unchanged hero, scroll reveal, reduced motion, no overflow, service link)");
+    } finally { await context.close(); }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1280, 800], [1440, 960]]) await checkViewport(browser, width, height);
+    await checkScrollMotion(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
