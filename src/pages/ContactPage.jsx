@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../services/api.js";
+import { trackEnquiry } from "../analytics/analytics.js";
 import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
 import "./contact.css";
 
@@ -32,6 +33,7 @@ export default function ContactPage() {
     setStatus(null);
     try {
       const saved = await submitContact(api, form);
+      trackEnquiry();
       setStatus({ type: "ok", text: contactSuccessMessage(saved) });
       setForm({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) });
     } catch (err) {

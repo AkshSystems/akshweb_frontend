@@ -6,6 +6,7 @@ import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.
 import { Arrow, SectionHead, ServiceCards, Approach } from "../components/premium/Design.jsx";
 import { usePublicData, isPublished } from "../components/premium/usePublicData.js";
 import { api } from "../services/api.js";
+import { trackEnquiry } from "../analytics/analytics.js";
 import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
 import { blogShortDescription } from "../utils/blogExcerpt.js";
 
@@ -19,6 +20,7 @@ function QuickEnquiry() {
     setSubmitting(true); setStatus(null);
     try {
       const saved = await submitContact(api, form);
+      trackEnquiry();
       setStatus({ ok:true, text:contactSuccessMessage(saved) });
       setForm({ name:"", email:"", message:"" });
     } catch (error) { setStatus({ok:false,text:contactErrorMessage(error)}); }

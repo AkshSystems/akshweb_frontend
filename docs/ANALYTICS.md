@@ -1,0 +1,8 @@
+# GA4 owner setup (before publishing)
+Stream: Aksh Systems — G-Q29BCM5GW6, https://akshsystems.com.
+
+1. In GA4 Admin > Data streams > Aksh Systems, turn OFF Enhanced measurement (including history changes and form interactions). The site sends controlled, sanitized page_view events itself. Avoid extra tags, ads destinations or automatic form tracking. Enable email/query-parameter data redaction as an additional guard where available.
+2. Review the new cookie preferences and updated policies. Opt-in is required globally; declining does not block website use. Data collection is restricted to the canonical production host and www alias. Preview visitors can review the controls without sending traffic to the production property.
+3. After merge and deployment, open production in a fresh browser, decline analytics and verify no gtag requests; accept via Cookie preferences and confirm page_view in GA4 Realtime. Navigate between services; one page_view per route (query and fragment ignored). Dynamic detail IDs are grouped. The tag is disabled on admin/unknown routes.
+4. Submit a test enquiry only if authorized (will create a real record and send email). generate_lead fires only after the API confirms a saved enquiry, including when SMTP confirmation fails. No form contents are passed to GA4. contact_cta_click measures internal contact links. Mark generate_lead as a key event in Admin > Events after it appears.
+5. Review data retention settings and link Search Console in Admin > Product links > Search Console links if you have permissions. No advertising personalization or Google Signals are enabled in the tag. Review privacy requirements for your markets before enabling production.

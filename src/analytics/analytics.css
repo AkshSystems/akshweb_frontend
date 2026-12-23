@@ -1,0 +1,10 @@
+.aksh-analytics-notice{position:fixed;z-index:1000;bottom:16px;left:16px;right:16px;margin-inline:auto;max-width:820px;display:flex;gap:20px;align-items:center;padding:18px 20px;background:#fff;color:#151922;border:1px solid #dadce0;border-radius:12px;box-shadow:0 8px 28px #13172025;font:inherit;line-height:1.5}
+.aksh-analytics-notice strong{font-size:1rem}
+.aksh-analytics-notice p{margin:4px 0 0;font-size:.85rem;line-height:1.5}
+.aksh-analytics-notice a{color:#b9141b;text-decoration:underline}
+.aksh-analytics-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.aksh-analytics-actions button{min-height:44px;border:1px solid #bdc0c5;background:white;color:#151922;padding:8px 12px;border-radius:6px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.aksh-analytics-actions button:focus-visible,.ph-footer-legal button:focus-visible{outline:2px solid #d71920;outline-offset:3px}
+.ph-footer-legal button{font:inherit;color:inherit;background:transparent;border:0;padding:5px 0;cursor:pointer}
+.ph-footer-legal button:hover{text-decoration:underline;color:white}
+@media(max-width:720px){.aksh-analytics-notice{flex-direction:column;align-items:stretch;gap:10px;bottom:8px;left:8px;right:8px;padding:14px}.aksh-analytics-actions button{flex:1}}
