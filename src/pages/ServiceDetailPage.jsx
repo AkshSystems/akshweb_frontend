@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
+import { buyerGuides } from "../content/buyerGuides.js";
 import { serviceDetails } from "../content/serviceDetails.js";
 import { PageHero, SectionHead, CTA, EmptyState, Arrow } from "../components/premium/Design.jsx";
 import { SeoHead } from "../seo/SeoHead.jsx";
@@ -87,6 +88,17 @@ function ServiceContent({ details }) {
   </>;
 }
 
+function BuyerGuide({ guide }) {
+  return <section className="ph-svc-section ph-soft" aria-labelledby="svc-buyer-guide">
+    <div className="ph-container">
+      <h2 className="ph-svc-heading" id="svc-buyer-guide">{guide.title}</h2>
+      <p className="ph-svc-intro">{guide.answer}</p>
+      <div className="ph-svc-offerings">{guide.decisions.map(item=><article className="ph-svc-offering" key={item.title}><h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+      <div className="ph-svc-outcomes"><div><h3>What to prepare before a consultation</h3><p>These details help us understand your requirements and scope the next step.</p></div><ul className="ph-checklist">{guide.prepare.map(item=><li key={item}>{item}</li>)}</ul></div>
+    </div>
+  </section>;
+}
+
 function ServiceDetail({ service, details }) {
   const enquiry = enquiryHref(`Enquiry: ${service.title}`);
   return <div className={details ? "ph-svc-detail" : undefined}>
@@ -109,6 +121,7 @@ function ServiceDetail({ service, details }) {
       </div>
     </section>
     {details && <ServiceContent details={details}/>}
+    {details && buyerGuides[service.slug] && <BuyerGuide guide={buyerGuides[service.slug]}/>}
     <section className={`${details ? "ph-svc-section" : "ph-section"} ph-soft`}>
       <div className="ph-container">
         <SectionHead title="Explore related capabilities."/>
