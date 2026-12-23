@@ -1,88 +1,91 @@
-import React, { Component } from "react";
-import { HeroSection } from "../components/home/HeroSection.jsx";
-import { AboutSection } from "../components/home/AboutSection.jsx";
-import { BlogHighlightSection } from "../components/home/BlogHighlightSection.jsx";
-import { ContactHighlightSection } from "../components/home/ContactHighlightSection.jsx";
-import { NewsletterSection } from "../components/home/NewsletterSection.jsx";
-import { ServicesHighlightSection } from "../components/home/ServicesHighlightSection.jsx";
-import { TestimonialsSection } from "../components/home/TestimonialsSection.jsx";
-import { WhatWeDoSection } from "../components/home/WhatWeDoSection.jsx";
-import "./home.css";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import hero from "../assets/engineering-workspace.webp";
+import logo from "../assets/logo-white1.png";
+import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
+import { Arrow, SectionHead, ServiceCards, Approach } from "../components/premium/Design.jsx";
+import { usePublicData, isPublished } from "../components/premium/usePublicData.js";
+import { api } from "../services/api.js";
+import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
+import { blogShortDescription } from "../utils/blogExcerpt.js";
 
-class SectionErrorBoundary extends Component {
-  state = { hasError: false, error: null };
-  
-  static getDerivedStateFromError(error) {
-    return { hasError: true, error };
+function QuickEnquiry() {
+  const [form,setForm] = useState({ name: "", email: "", message: "" });
+  const [submitting,setSubmitting] = useState(false);
+  const [status,setStatus] = useState(null);
+  async function submit(event) {
+    event.preventDefault();
+    if(submitting) return;
+    setSubmitting(true); setStatus(null);
+    try {
+      const saved = await submitContact(api, form);
+      setStatus({ ok:true, text:contactSuccessMessage(saved) });
+      setForm({ name:"", email:"", message:"" });
+    } catch (error) { setStatus({ok:false,text:contactErrorMessage(error)}); }
+    finally {setSubmitting(false);}
   }
-  
-  componentDidCatch(error, errorInfo) {
-    console.error(`[React Error] Section "${this.props.name}":`, error, errorInfo);
-  }
-  
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="container" style={{ 
-          padding: '3rem 2rem', 
-          margin: '2rem auto',
-          background: 'rgba(255, 45, 45, 0.05)', 
-          border: '1px solid rgba(255, 45, 45, 0.2)', 
-          borderRadius: '12px',
-          color: '#FF4D4D', 
-          fontFamily: 'monospace' 
-        }}>
-          <h3>Error in {this.props.name}</h3>
-          <p>{this.state.error?.message}</p>
-          <pre style={{ fontSize: '0.85rem', overflowX: 'auto', marginTop: '1rem', whiteSpace: 'pre-wrap' }}>
-            {this.state.error?.stack}
-          </pre>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
+  return <form onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
+    <h3>Tell us what you're working on.</h3>
+    {status && <p role={status.ok?"status":"alert"} className={status.ok?"ph-status ph-success":"ph-status ph-error"}>{status.text}</p>}
+    <label>Name<input name="name" required maxLength={120} autoComplete="name" value={form.name} onChange={e => setForm({...form,name:e.target.value})} placeholder="Your name"/></label>
+    <label>Email<input name="email" required maxLength={254} autoComplete="email" type="email" value={form.email} onChange={e => setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label>
+    <label>Message<textarea name="message" required rows={4} maxLength={10000} value={form.message} onChange={e => setForm({...form,message:e.target.value})} placeholder="Your project, question or challenge"/></label>
+    <button className="ph-button" disabled={submitting}>{submitting?"Sending…":"Send message"}<Arrow/></button>
+    <p className="ph-form-note">Your information is used to respond to your enquiry.</p>
+  </form>;
 }
-
+function PublishedContent() {
+  const {items:posts} = usePublicData("blogs","?published=true");
+  const {items:reviews} = usePublicData("testimonials","?featured=true");
+  const published = posts.filter(isPublished).slice(0,3);
+  const testimonials = reviews.filter(r=>r.featured===true && r.content && r.name).slice(0,3);
+  return <>
+    {testimonials.length > 0 && <section className="ph-section ph-reviews"><div className="ph-container">
+      <SectionHead label="Client perspectives" title="What our clients say."/>
+      <div className="ph-review-grid">{testimonials.map(r=><figure key={r.id||r._id}><blockquote>{r.content}</blockquote><figcaption><strong>{r.name}</strong>{(r.role||r.company)&&<span>{[r.role,r.company].filter(Boolean).join(" · ")}</span>}</figcaption></figure>)}</div>
+    </div></section>}
+    {published.length>0 && <section className="ph-section"><div className="ph-container">
+      <SectionHead label="Insights" title="Thinking beyond the build." action={<Link className="ph-text-link" to="/blogs">All insights <Arrow/></Link>}/>
+      <div className="ph-article-grid">{published.map(post=><Link key={post.id||post._id} className="ph-article-card" to={`/blogs/${post.id||post._id}`}>
+        {(post.cover_image_url||post.coverImageUrl)&&<img loading="lazy" alt="" src={post.cover_image_url||post.coverImageUrl}/>}<div><h3>{post.title}</h3><p>{blogShortDescription(post)}</p><span className="ph-card-link">Read article <Arrow/></span></div>
+      </Link>)}</div>
+    </div></section>}
+  </>;
+}
 export default function HomePage() {
-  React.useEffect(() => {
-    const old = document.getElementById("react-dom-debug-overlay");
-    if (old) old.remove();
-  }, []);
-
-  return (
-    <div className="home-page">
-      <SectionErrorBoundary name="HeroSection">
-        <HeroSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="AboutSection">
-        <AboutSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="WhatWeDoSection">
-        <WhatWeDoSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="ServicesHighlightSection">
-        <ServicesHighlightSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="BlogHighlightSection">
-        <BlogHighlightSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="TestimonialsSection">
-        <TestimonialsSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="ContactHighlightSection">
-        <ContactHighlightSection />
-      </SectionErrorBoundary>
-      
-      <SectionErrorBoundary name="NewsletterSection">
-        <NewsletterSection />
-      </SectionErrorBoundary>
-    </div>
-  );
+  return <div className="ph-home">
+    <section className="ph-container ph-hero">
+      <div className="ph-hero-copy">
+        <p className="ph-eyebrow"><span/> IT consulting &amp; engineering</p>
+        <h1>Technology built<br className="ph-desktop-break"/> for <em>business.</em></h1>
+        <p className="ph-hero-lead">We design, develop and secure digital solutions that help organizations modernize, operate with confidence and grow.</p>
+        <div className="ph-action-row"><Link to="/services" className="ph-button">Explore our services <Arrow/></Link><Link to="/about" className="ph-button ph-button-outline">Get to know us</Link></div>
+        <div className="ph-hero-note"><span className="ph-red-line"/> Software. Cloud. Security. <span className="ph-note-divider"/> Built with purpose.</div>
+      </div>
+      <figure className="ph-hero-media">
+        <img src={hero} alt="Illustrative modern engineering workspace with laptops and server infrastructure" width="1320" height="990" fetchPriority="high"/>
+        <figcaption>Illustrative technology workspace</figcaption>
+      </figure>
+    </section>
+    <section className="ph-capability-band" aria-label="Explore core capabilities">
+      <div className="ph-container ph-band-inner">
+        <p>Our expertise</p>
+        {[capabilities[0], capabilities[3], capabilities[4]].map(c=><Link to={serviceHref(c.slug)} key={c.slug}>{c.title}<Arrow diagonal/></Link>)}
+      </div>
+    </section>
+    <section className="ph-section"><div className="ph-container">
+      <SectionHead label="What we do" title={<>Solutions for every<br className="ph-desktop-break"/> stage of your journey.</>} text="From the first idea to the infrastructure behind it, our capabilities cover the full digital product lifecycle."/>
+      <ServiceCards/>
+    </div></section>
+    <Approach/>
+    <section className="ph-section ph-company"><div className="ph-container ph-company-grid">
+      <div className="ph-company-photo ph-company-mark"><img src={logo} alt="" loading="lazy" width="180" height="180"/><span>AKSH SYSTEMS</span><p>Software · Cloud · Security</p></div>
+      <div><p className="ph-eyebrow">Who we are</p><h2>Built on trust.<br/>Driven by craft.</h2><p className="ph-lead">AKSH Systems Private Limited is an independent technology company focused on practical solutions, clear communication and dependable engineering.</p><ul className="ph-checklist"><li>Thoughtful, business-first design</li><li>Privacy and security considered from the start</li><li>Maintainable systems and transparent delivery</li></ul><Link to="/about" className="ph-text-link">About AKSH Systems <Arrow/></Link></div>
+    </div></section>
+    <PublishedContent/>
+    <section className="ph-section ph-home-contact"><div className="ph-container ph-contact-grid">
+      <div><p className="ph-eyebrow">Contact us</p><h2>Every great project<br/>starts with a conversation.</h2><p className="ph-lead">Have an idea, a challenge, or simply a question? Tell us about it. We'll work with you to understand the next step.</p><a className="ph-contact-email" href="mailto:contact@akshsystems.com">contact@akshsystems.com <Arrow diagonal/></a><Link to={enquiryHref("Project consultation")} className="ph-text-link">See company contact details <Arrow/></Link></div>
+      <QuickEnquiry/>
+    </div></section>
+  </div>;
 }

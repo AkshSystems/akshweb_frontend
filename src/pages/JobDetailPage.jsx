@@ -1,294 +1,69 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../services/api.js";
-import "./career.css";
+import { PageHero, Arrow, EmptyState } from "../components/premium/Design.jsx";
+import { isOpen } from "../components/premium/usePublicData.js";
 
-const EMPLOYMENT_LABELS = {
-  "full-time": "Full-Time",
-  "part-time": "Part-Time",
-  contract: "Contract",
-  internship: "Internship",
-};
-
-export default function JobDetailPage() {
-  const { id } = useParams();
-  const [job, setJob] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Application form states
-  const [isApplying, setIsApplying] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", resumeUrl: "", coverLetter: "" });
-  const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState(null);
-
-  async function handleApplySubmit(e) {
+const initialForm={name:"",email:"",phone:"",resumeUrl:"",coverLetter:""};
+function validExternal(value){
+  try { const url=new URL(value); return ["https:","http:"].includes(url.protocol)?url.href:null; } catch { return null; }
+}
+function ApplicationForm({job}){
+  const [form,setForm]=useState(initialForm);
+  const [status,setStatus]=useState(null);
+  const [submitting,setSubmitting]=useState(false);
+  const guard=useRef(false);
+  function update(e){setForm(f=>({...f,[e.target.name]:e.target.value}));}
+  async function submit(e){
     e.preventDefault();
-    setSubmitting(true);
-    setStatus(null);
-
+    if(guard.current) return;
+    guard.current=true;setSubmitting(true);setStatus(null);
     try {
-      await api.post("/applications", {
-        jobId: job._id,
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || undefined,
-        resumeUrl: form.resumeUrl.trim(),
-        coverLetter: form.coverLetter.trim() || undefined
-      });
-
-      setStatus({ type: "success", text: "Application submitted successfully! Our talent acquisition team will review your application." });
-      setForm({ name: "", email: "", phone: "", resumeUrl: "", coverLetter: "" });
-      setTimeout(() => {
-        setIsApplying(false);
-        setStatus(null);
-      }, 3000);
-    } catch (err) {
-      const msg = err.response?.data?.error || 
-                  err.response?.data?.details?.[0]?.msg || 
-                  err.message || 
-                  "Failed to submit application. Please try again.";
-      setStatus({ type: "error", text: msg });
-    } finally {
-      setSubmitting(false);
-    }
+      const {status:code,data}=await api.post("applications",{jobId:job.id||job._id,...Object.fromEntries(Object.entries(form).map(([k,v])=>[k,v.trim()||undefined]))});
+      if(code!==201||!(data.id||data._id)) throw new Error("Application could not be confirmed.");
+      setStatus({ok:true,text:"Application submitted successfully. Our team will review it."});
+      setForm(initialForm);
+    } catch(error){
+      setStatus({ok:false,text:error.response?.status===422?"Please check your details and résumé link.":error.response?.status===400?"This position may no longer be accepting applications.":"We could not confirm your application. Please check with our team before retrying."});
+    }finally{guard.current=false;setSubmitting(false);}
   }
-
-  useEffect(() => {
-    if (!id) return undefined;
-    let cancelled = false;
-    setLoading(true);
-    api
-      .get(`/jobs/${id}`)
-      .then((res) => {
-        if (!cancelled) { setJob(res.data); setError(null); }
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setJob(null);
-          const status = e.response?.status;
-          if (status === 404) setError("This position could not be found.");
-          else setError(e.response?.data?.error || e.message || "Failed to load job");
-        }
-      })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
-  }, [id]);
-
-  if (loading) {
-    return (
-      <div className="job-detail-page">
-        <div className="jd-hero">
-          <div className="jd-hero__inner">
-            <div style={{ height: '1rem', width: '8rem', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', marginBottom: '1rem' }} />
-            <div style={{ height: '3.5rem', width: '70%', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }} />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !job) {
-    return (
-      <div className="job-detail-page">
-        <div className="jd-main-layout">
-          <div className="career-error">
-            <h2>Position Unavailable</h2>
-            <p>{error || "This job listing is no longer public."}</p>
-            <Link to="/career" className="jd-back" style={{ marginTop: '2rem' }}>← Back to Careers</Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const type = EMPLOYMENT_LABELS[job.employmentType] || job.employmentType;
-  const shortId = job._id?.slice(-6).toUpperCase();
-
-  return (
-    <div className="job-detail-page">
-      <header className="jd-hero">
-        <div className="jd-hero__inner">
-          <Link to="/career" className="jd-back">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '1rem' }}>
-              <path d="M11 4L7 8l4 4"/>
-            </svg>
-            All Openings
-          </Link>
-          
-          <div className="jd-hero__badges">
-            {type && <span className="jc__badge jc__badge--type">{type}</span>}
-            {job.department && (
-              <span className="jc__badge jc__badge--dept">{job.department}</span>
-            )}
-            <span className="jc__badge jc__badge--id">ID: #{shortId}</span>
-          </div>
-          
-          <h1 className="jd-hero__title">{job.title}</h1>
-        </div>
-      </header>
-
-      <div className="jd-main-layout">
-        <div className="jd-content">
-          <section className="jd-section">
-            <h2 className="jd-section__title">Role Overview</h2>
-            <div className="jd-prose">{job.description}</div>
-          </section>
-
-          {job.requirements && job.requirements.length > 0 && (
-            <section className="jd-section">
-              <h2 className="jd-section__title">Key Responsibilities / Requirements</h2>
-              <ul className="jd-requirements">
-                {job.requirements.map((req, i) => (
-                  <li key={i} className="jd-requirements__item">
-                    <span className="jd-requirements__dot" aria-hidden />
-                    {req}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-
-        <aside className="jd-sidebar">
-          <div className="jd-summary-card">
-            <div className="jd-summary-list">
-              <div className="jd-summary-item">
-                <span className="jd-summary-label">Location</span>
-                <span className="jd-summary-value">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M8 1.5a4.5 4.5 0 0 1 4.5 4.5c0 3.5-4.5 8.5-4.5 8.5S3.5 9.5 3.5 6A4.5 4.5 0 0 1 8 1.5Z"/>
-                    <circle cx="8" cy="6" r="1.5"/>
-                  </svg>
-                  {job.location || 'Remote'}
-                </span>
-              </div>
-
-              <div className="jd-summary-item">
-                <span className="jd-summary-label">Experience</span>
-                <span className="jd-summary-value">
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <rect x="1.5" y="4.5" width="13" height="9" rx="1.5"/>
-                    <path d="M5.5 4.5V3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/>
-                  </svg>
-                  {job.experienceRequired || 'All levels'}
-                </span>
-              </div>
-
-              {job.salaryRange && (
-                <div className="jd-summary-item">
-                  <span className="jd-summary-label">Annual Salary</span>
-                  <span className="jd-summary-value">
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <circle cx="8" cy="8" r="6.5"/>
-                      <path d="M8 4.5v7M6 6.5c0-.83.67-1.5 2-1.5s2 .67 2 1.5"/>
-                    </svg>
-                    {job.salaryRange}
-                  </span>
-                </div>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="jd-apply-btn"
-              onClick={() => setIsApplying(true)}
-            >
-              Apply Now
-              <span className="btn--icon">
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 8h10M9 4l4 4-4 4"/>
-                </svg>
-              </span>
-            </button>
-          </div>
-        </aside>
-      </div>
-
-      {isApplying && (
-        <div className="app-modal-backdrop" onClick={() => setIsApplying(false)}>
-          <div className="app-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="app-modal__close" onClick={() => setIsApplying(false)} aria-label="Close modal">×</button>
-            <h2 className="app-modal__title">Apply for this Role</h2>
-            <p className="app-modal__subtitle">Position: <strong>{job.title}</strong></p>
-
-            {status && (
-              <div className={`app-status app-status--${status.type}`} style={{ marginBottom: "1.5rem" }}>
-                {status.text}
-              </div>
-            )}
-
-            <form className="app-form" onSubmit={handleApplySubmit}>
-              <label className="app-field">
-                <span>Full Name *</span>
-                <input
-                  type="text"
-                  required
-                  maxLength={120}
-                  placeholder="Jane Doe"
-                  value={form.name}
-                  onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
-                />
-              </label>
-
-              <label className="app-field">
-                <span>Email Address *</span>
-                <input
-                  type="email"
-                  required
-                  maxLength={254}
-                  placeholder="jane.doe@example.com"
-                  value={form.email}
-                  onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
-                />
-              </label>
-
-              <label className="app-field">
-                <span>Phone Number <span className="app-field__opt">(optional)</span></span>
-                <input
-                  type="tel"
-                  maxLength={40}
-                  placeholder="+1 (555) 019-2834"
-                  value={form.phone}
-                  onChange={(e) => setForm(f => ({ ...f, phone: e.target.value }))}
-                />
-              </label>
-
-              <label className="app-field">
-                <span>Resume URL *</span>
-                <input
-                  type="url"
-                  required
-                  maxLength={2000}
-                  placeholder="https://github.com/username or Drive link to PDF"
-                  value={form.resumeUrl}
-                  onChange={(e) => setForm(f => ({ ...f, resumeUrl: e.target.value }))}
-                />
-              </label>
-
-              <label className="app-field">
-                <span>Cover Letter / Message <span className="app-field__opt">(optional)</span></span>
-                <textarea
-                  rows={4}
-                  maxLength={10000}
-                  placeholder="Tell us why you are a great fit for this role..."
-                  value={form.coverLetter}
-                  onChange={(e) => setForm(f => ({ ...f, coverLetter: e.target.value }))}
-                />
-              </label>
-
-              <div className="app-actions">
-                <button type="button" className="app-btn-cancel" onClick={() => setIsApplying(false)} disabled={submitting}>
-                  Cancel
-                </button>
-                <button type="submit" className="app-btn-submit" disabled={submitting || (status && status.type === "success")}>
-                  {submitting ? "Submitting..." : "Submit Application"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+  return <section className="ph-application" id="apply"><h2>Apply for this role</h2><p>Share your contact details and a link to your résumé.</p>
+    {status&&<p role={status.ok?"status":"alert"} className={status.ok?"ph-status ph-success":"ph-status ph-error"}>{status.text}</p>}
+    <form onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
+      <label>Full name<input name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={update}/></label>
+      <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={update}/></label>
+      <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={update}/></label>
+      <label>Résumé link<input name="resumeUrl" type="url" maxLength={2000} required value={form.resumeUrl} onChange={update} placeholder="https://…"/></label>
+      <label>Cover letter (optional)<textarea name="coverLetter" rows={5} maxLength={10000} value={form.coverLetter} onChange={update}/></label>
+      <button className="ph-button" disabled={submitting}>{submitting?"Submitting…":"Submit application"}<Arrow/></button>
+    </form>
+  </section>;
+}
+export default function JobDetailPage(){
+  const {id}=useParams();
+  const [state,setState]=useState({loading:true});
+  useEffect(()=>{
+    const controller=new AbortController();
+    setState({loading:true});
+    api.get(`jobs/${encodeURIComponent(id)}`,{signal:controller.signal}).then(({data})=>{
+      if(!controller.signal.aborted)setState({job:data||null});
+    }).catch(()=>{if(!controller.signal.aborted)setState({job:null});});
+    return ()=>controller.abort();
+  },[id]);
+  if(state.loading) return <section className="ph-section"><div className="ph-container" role="status">Loading job details…</div></section>;
+  if(!state.job) return <section className="ph-section"><div className="ph-container"><EmptyState title="Position unavailable" text="This role may have been removed." to="/career" action="All opportunities"/></div></section>;
+  const job=state.job, open=isOpen(job), external=validExternal(job.apply_url||job.applyUrl);
+  const details=[["Department",job.department],["Location",job.location],["Employment",job.employment_type||job.employmentType],["Experience",job.experience_required||job.experienceRequired],["Salary range",job.salary_range||job.salaryRange]].filter(([,v])=>v);
+  return <>
+    <PageHero label="Careers" title={job.title} text={[job.department, job.location,job.employment_type||job.employmentType].filter(Boolean).join(" · ") || "AKSH Systems"}>
+      {open&&<a className="ph-button" href="#apply">Apply for this role <Arrow/></a>}
+    </PageHero>
+    <section className="ph-section"><div className="ph-container ph-detail-grid">
+      <div><Link to="/career" className="ph-text-link">← All opportunities</Link><h2>Role overview</h2><p className="ph-preserve">{job.description}</p>
+        {job.requirements?.length>0&&<><h2>Requirements</h2><ul className="ph-checklist">{job.requirements.map((r,i)=><li key={i}>{r}</li>)}</ul></>}
+        {!open&&<p className="ph-status ph-error">This role is no longer accepting applications.</p>}
+        {open&&<ApplicationForm key={job.id||job._id} job={job}/>}
+      </div><aside className="ph-detail-aside"><h3>Position details</h3><dl>{details.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{open&&external&&<a className="ph-text-link" href={external} target="_blank" rel="noopener noreferrer">External application page <Arrow diagonal/></a>}</aside>
+    </div></section>
+  </>;
 }
