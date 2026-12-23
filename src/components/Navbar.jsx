@@ -1,109 +1,37 @@
-import { useCallback, useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import logo from "../assets/logo-white.png";
+import { Brand, Arrow } from "./premium/Design.jsx";
+import { enquiryHref } from "../content/capabilities.js";
 
-const NAV_LINKS = [
-  { to: "/", label: "Home", end: true },
-  { to: "/about", label: "About" },
-  { to: "/services", label: "Services" },
-  // { to: "/blogs", label: "Blogs" },
-  { to: "/contact", label: "Contact" },
-  { to: "/career", label: "Career" },
+const links = [
+  ["/", "Home"], ["/about", "About"], ["/services", "Services"],
+  ["/blogs", "Insights"], ["/career", "Careers"], ["/contact", "Contact"],
 ];
-
-const navClass = ({ isActive }) =>
-  `navbar__link${isActive ? " navbar__link--active" : ""}`;
-
 export function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   const location = useLocation();
   const menuId = useId();
-
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-
+  const button = useRef(null);
+  useEffect(() => setOpen(false), [location.pathname, location.search]);
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (!open) return;
+    const onKey = event => { if (event.key === "Escape") { setOpen(false); button.current?.focus(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  useEffect(() => {
-    closeMenu();
-  }, [location.pathname, closeMenu]);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [menuOpen]);
-
-  return (
-    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-      <div className="navbar__bar">
-        <NavLink to="/" className="navbar__logo" end onClick={closeMenu}>
-          <img src={logo} alt="Aksh Systems" style={{ height: '48px' }} />
-        </NavLink>
-
-        <nav id={menuId} className="navbar__desktop-links">
-          {NAV_LINKS.map(({ to, label, end }) => (
-            <NavLink key={to} to={to} className={navClass} end={end}>
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="navbar__desktop-cta">
-          <NavLink to="/contact?subject=Project%20consultation" className="btn btn--primary btn--sm navbar__cta">
-            Discuss a Project
-          </NavLink>
-        </div>
-
-        <button
-          type="button"
-          className={`navbar__toggle ${menuOpen ? 'navbar__toggle--active' : ''}`}
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          {menuOpen ? '✕' : '☰'}
-        </button>
-      </div>
-
-      <div
-        className={`navbar__backdrop${menuOpen ? " navbar__backdrop--visible" : ""}`}
-        aria-hidden={!menuOpen}
-        onClick={closeMenu}
-      />
-
-      <nav
-        className={`navbar__drawer${menuOpen ? " navbar__drawer--open" : ""}`}
-        aria-label="Primary mobile"
-        aria-hidden={!menuOpen}
-      >
-        <div className="navbar__drawer-inner">
-          {NAV_LINKS.map(({ to, label, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={navClass}
-              end={end}
-              onClick={closeMenu}
-            >
-              {label}
-            </NavLink>
-          ))}
-          <NavLink to="/contact?subject=Project%20consultation" className="btn btn--primary btn--sm" style={{ marginTop: '2rem' }} onClick={closeMenu}>
-            Discuss a Project
-          </NavLink>
-        </div>
+  return <header className="ph-nav">
+    <div className="ph-container ph-nav-inner">
+      <Brand/>
+      <nav aria-label="Main navigation" className="ph-desktop-nav">
+        {links.map(([to, label]) => <NavLink key={to} end={to === "/"} to={to}>{label}</NavLink>)}
       </nav>
-    </header>
-  );
+      <NavLink className="ph-button ph-nav-cta" to={enquiryHref("Project consultation")}>Discuss a project <Arrow diagonal/></NavLink>
+      <button ref={button} type="button" className="ph-mobile-toggle" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(o => !o)}>{open ? "Close ✕" : "Menu ☰"}</button>
+    </div>
+    <nav id={menuId} hidden={!open} className="ph-mobile-nav" aria-label="Mobile navigation">
+      {links.map(([to, label]) => <NavLink key={to} end={to === "/"} to={to} onClick={() => setOpen(false)}>{label}<Arrow/></NavLink>)}
+      <NavLink className="ph-button" to={enquiryHref("Project consultation")} onClick={() => setOpen(false)}>Discuss a project <Arrow/></NavLink>
+    </nav>
+  </header>;
 }

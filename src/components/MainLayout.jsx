@@ -1,15 +1,20 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import { AppFooter } from "./AppFooter.jsx";
 import { Navbar } from "./Navbar.jsx";
 
+const titles = { "/": "Technology built for business", "/about": "About us", "/services": "Services", "/blogs": "Insights", "/career": "Careers", "/contact": "Contact" };
 export function MainLayout() {
-  return (
-    <div className="layout">
-      <Navbar />
-      <main className="layout-main">
-        <Outlet />
-      </main>
-      <AppFooter />
-    </div>
-  );
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash && document.getElementById(hash.slice(1))) document.getElementById(hash.slice(1)).scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: "instant" });
+    document.title = `${titles[pathname] || (pathname.startsWith("/services/") ? "Service details" : pathname.startsWith("/career/") ? "Job details" : pathname.startsWith("/blogs/") ? "Article" : "Page")} | AKSH Systems`;
+  }, [pathname, hash]);
+  return <div className="public-site">
+    <a className="ph-skip" href="#main-content">Skip to content</a>
+    <Navbar/>
+    <main id="main-content" className="ph-main"><Outlet/></main>
+    <AppFooter/>
+  </div>;
 }

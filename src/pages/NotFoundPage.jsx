@@ -1,14 +1,2 @@
-import { Link } from "react-router-dom";
-import { PageShell } from "../components/PageShell.jsx";
-
-export default function NotFoundPage() {
-  return (
-    <PageShell title="Page not found" subtitle="That URL does not exist.">
-      <p>
-        <Link to="/" className="link">
-          Go home
-        </Link>
-      </p>
-    </PageShell>
-  );
-}
+import { EmptyState } from "../components/premium/Design.jsx";
+export default function NotFoundPage(){return <section className="ph-section"><div className="ph-container"><EmptyState title="Page not found." text="The page you were looking for may have moved or no longer exists." to="/" action="Return home"/></div></section>;}

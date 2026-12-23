@@ -1,102 +1,30 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { api } from "../services/api.js";
-import "./career.css";
-
-function JobListItem({ job }) {
-  const shortId = job._id?.slice(-6).toUpperCase();
-
-  return (
-    <Link to={`/career/${job._id}`} className="job-item">
-      <div className="job-item__grid">
-        <div className="job-item__title">{job.title}</div>
-        <div className="job-item__meta">
-          <span className="job-item__id">ID: #{shortId}</span>
-          <span className="job-item__exp">Exp: {job.experienceRequired || 'Not specified'}</span>
-        </div>
-        <p className="job-item__desc">
-          {job.shortDescription || "Join our team to work on cutting-edge systems and architect the next generation of scale."}
-        </p>
-        <div className="job-item__arrow" aria-hidden="true">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 8h8M8 4l4 4-4 4"/>
-          </svg>
-        </div>
-      </div>
-    </Link>
-  );
-}
+import { PageHero, SectionHead, EmptyState, Arrow } from "../components/premium/Design.jsx";
+import { usePublicData, isOpen } from "../components/premium/usePublicData.js";
+import { enquiryHref } from "../content/capabilities.js";
 
 export default function CareerPage() {
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    api
-      .get("/jobs", { params: { open: "true" } })
-      .then((res) => {
-        if (!cancelled) {
-          setJobs(Array.isArray(res.data) ? res.data : []);
-          setError(null);
-        }
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          setJobs([]);
-          setError(e.response?.data?.error || e.message || "Failed to load positions");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => { cancelled = true; };
-  }, []);
-
-  return (
-    <main className="career-page">
-      <header className="career-hero">
-        <p className="career-hero__label">Career Hub</p>
-        <h1 className="career-hero__title">Build the Future <br/>With Us</h1>
-        <p className="career-hero__lead">
-          Aksh Systems is seeking driven individuals to help us architect the next generation of resilient digital solutions.
-        </p>
-      </header>
-
-      <div className="career-body">
-        {loading && (
-          <div className="career-empty">
-            <p className="muted">Scanning for openings...</p>
-          </div>
-        )}
-
-        {error && (
-          <p className="career-error" role="alert">{error}</p>
-        )}
-
-        {!loading && !error && jobs.length === 0 && (
-          <div className="career-empty">
-            <h2 className="career-empty__title">Orbit Currently Full</h2>
-            <p className="career-empty__text">
-              We&apos;re not currently hiring, but our engine is always running. <br/>
-              Check back soon for new openings.
-            </p>
-            <Link to="/contact" className="btn btn--neon">
-              Speculative Application
-            </Link>
-          </div>
-        )}
-
-        {!loading && !error && jobs.length > 0 && (
-          <div className="career-list">
-            {jobs.map((job) => (
-              <JobListItem key={job._id} job={job} />
-            ))}
-          </div>
-        )}
-      </div>
-    </main>
-  );
+  const {items, loading, error, retry} = usePublicData("jobs","?open=true");
+  const [search,setSearch]=useState("");
+  const [department,setDepartment]=useState("");
+  const jobs=items.filter(isOpen);
+  const departments=[...new Set(jobs.map(j=>j.department).filter(Boolean))].sort();
+  const filtered=useMemo(()=>jobs.filter(job=>(!department||job.department===department) && [job.title,job.location,job.department,job.short_description,job.shortDescription].filter(Boolean).join(" ").toLowerCase().includes(search.toLowerCase().trim())),[jobs,search,department]);
+  return <>
+    <PageHero label="Careers" title={<>Build meaningful<br/>technology with us.</>} text="We're interested in curious people who care about useful products, thoughtful engineering and collaborative problem-solving."/>
+    <section className="ph-section"><div className="ph-container">
+      <SectionHead title="Current opportunities." text="Explore published openings and apply directly through the role description."/>
+      {loading&&<p role="status">Loading openings…</p>}
+      {error&&<div className="ph-empty"><h2>Unable to load openings</h2><p>Please try again.</p><button onClick={retry} className="ph-button ph-button-outline">Retry</button></div>}
+      {!loading&&!error&&jobs.length===0&&<EmptyState title="No open positions at the moment." text="Check back for new opportunities, or introduce yourself and tell us about your interests." to={enquiryHref("Career enquiry")} action="Contact our team"/>}
+      {jobs.length>0&&<>
+        <div className="ph-filters"><label>Search opportunities<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Role, location or keyword"/></label><label>Department<select value={department} onChange={e=>setDepartment(e.target.value)}><option value="">All departments</option>{departments.map(d=><option key={d}>{d}</option>)}</select></label></div>
+        <p className="ph-result-count" role="status">{filtered.length} {filtered.length===1?"opportunity":"opportunities"}</p>
+        {filtered.length===0&&<div className="ph-empty"><h2>No matching roles</h2><button className="ph-button ph-button-outline" onClick={()=>{setSearch("");setDepartment("");}}>Clear filters</button></div>}
+        <div className="ph-job-list">{filtered.map(job=><Link to={`/career/${job._id||job.id}`} key={job._id||job.id} className="ph-job-card"><div><h3>{job.title}</h3><p>{job.short_description||job.shortDescription||job.description}</p><span>{[job.department,job.location,job.employment_type||job.employmentType].filter(Boolean).join(" · ")}</span></div><span className="ph-card-link">View role <Arrow/></span></Link>)}</div>
+      </>}
+    </div></section>
+    <section className="ph-section ph-dark"><div className="ph-container"><SectionHead title="A culture of curiosity." text="We value people who ask questions, share knowledge and take ownership of good work."/><div className="ph-values-grid"><article><h3>Learn continuously.</h3><p>Explore new ideas and stay open to better ways of solving problems.</p></article><article><h3>Build thoughtfully.</h3><p>Care about quality and the people who use the systems we create.</p></article><article><h3>Work together.</h3><p>Collaborate with respect, transparency and a shared sense of responsibility.</p></article></div></div></section>
+  </>;
 }
