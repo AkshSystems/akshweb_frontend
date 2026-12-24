@@ -170,6 +170,13 @@ async function checkViewport(browser, width, height) {
     assert.equal(applications[0].jobId, jobId);
     await check("/blogs", page.getByText("Test engineering article", { exact: true }));
     assert.equal(await page.getByText("Draft fixture").count(), 0);
+    assert.equal(await page.locator(\'a.ph-article-card[href^="/blogs/guides/"]\').count(),4);
+    await page.getByLabel("Search articles").fill("Nodemailer");
+    await page.getByRole("link",{name:/Reliable contact form email/}).click();
+    await page.getByRole("heading",{name:"Reliable contact form email with Node.js and Nodemailer",exact:true}).waitFor();
+    assert.equal(await page.locator(\'link[rel="canonical"]\').getAttribute("href"),"https://akshsystems.com/blogs/guides/reliable-contact-form-email-nodejs-nodemailer");
+    await overflow(width+" editorial article");
+    await check("/blogs",page.getByText("Test engineering article",{exact:true}));
     await page.getByLabel("Search articles").fill("nothing");
     await page.getByText("No matching articles").waitFor();
     await page.getByRole("button", { name: "Clear search" }).click();

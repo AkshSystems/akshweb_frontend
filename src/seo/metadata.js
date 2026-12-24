@@ -1,6 +1,7 @@
 import { markets } from "../content/international.js";
 import { capabilities } from "../content/capabilities.js";
 import { blogShortDescription } from "../utils/blogExcerpt.js";
+import { editorialArticles, editorialPath } from "../content/editorialArticles.js";
 
 export const SITE = "https://akshsystems.com";
 export const BRAND = "AKSH Systems";
@@ -41,6 +42,7 @@ for (const item of capabilities) {
   const [title, description] = serviceMeta[item.slug];
   pages["/services/" + item.slug] = [title, description, item.title, "WebPage"];
 }
+for (const article of editorialArticles) pages[editorialPath(article.slug)]=[article.title,article.excerpt,article.title,"WebPage"];
 export const STATIC_PATHS = Object.freeze(Object.keys(pages));
 export const dynamicRoute = path => /^\/(blogs|career)\/[^/]+$/.test(path) || /^\/services\/catalog\/[^/]+$/.test(path);
 export function normalizePath(path) { return (path || "/").replace(/\/+$/, "") || "/"; }
@@ -53,7 +55,7 @@ function make(path, title, description, name, type = "WebPage", extra = [], imag
   const canonical=SITE+path;
   const graph = [
     organization, website,
-    { "@type":type, "@id":canonical+"#page", url:canonical, name:title, description, isPartOf:{"@id":website["@id"]}, inLanguage:"en", about:{"@id":organization["@id"]}, ...(extra.length && extra[0]["@type"]==="Service"?{mainEntity:{"@id":extra[0]["@id"]}}:{}), ...(path==="/services"?{mainEntity:{"@id":canonical+"#capabilities"}}:{}) },
+    { "@type":type, "@id":canonical+"#page", url:canonical, name:title, description, isPartOf:{"@id":website["@id"]}, inLanguage:"en", about:{"@id":organization["@id"]}, ...(extra.length && ["Service","BlogPosting"].includes(extra[0]["@type"])?{mainEntity:{"@id":extra[0]["@id"]}}:{}), ...(path==="/services"?{mainEntity:{"@id":canonical+"#capabilities"}}:{}) },
     breadcrumb(path,name), ...extra,
   ].filter(Boolean);
   return { title:title+" | "+BRAND, description, canonical, robots:"index, follow, max-image-preview:large", image, type:extra.some(x=>x["@type"]==="BlogPosting")?"article":"website", schema:{"@context":"https://schema.org","@graph":graph} };
@@ -69,6 +71,9 @@ export function staticMeta(path) {
   const item=capabilities.find(c=>path==="/services/"+c.slug);
   const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:item.title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:markets.map(({name})=>({"@type":"Country",name}))}]:[];
   if(path==="/services") extra.push({"@type":"ItemList","@id":SITE+path+"#capabilities",name:"AKSH Systems services",itemListElement:capabilities.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:SITE+"/services/"+c.slug}))});
+  const article=editorialArticles.find(a=>editorialPath(a.slug)===path);
+  if(article) extra.push({"@type":"BlogPosting","@id":SITE+path+"#article",headline:article.title,description:article.excerpt,articleSection:article.category,inLanguage:"en",dateCreated:article.dateCreated,image:[SOCIAL_IMAGE],mainEntityOfPage:{"@id":SITE+path+"#page"},author:{"@id":organization["@id"]},publisher:{"@id":organization["@id"]}});
+  if(path==="/blogs") extra.push({"@type":"ItemList","@id":SITE+path+"#editorial-guides",name:"AKSH Systems technical guides",itemListElement:editorialArticles.map((a,i)=>({"@type":"ListItem",position:i+1,name:a.title,url:SITE+editorialPath(a.slug)}))});
   return make(path,title,desc,name,type,extra);
 }
 export function pendingMeta(path) {

@@ -4,6 +4,7 @@ import { MainLayout } from "./components/MainLayout.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import BlogDetailPage from "./pages/BlogDetailPage.jsx";
 import BlogsPage from "./pages/BlogsPage.jsx";
+import EditorialArticlePage from "./pages/EditorialArticlePage.jsx";
 import CareerPage from "./pages/CareerPage.jsx";
 import ContactPage from "./pages/ContactPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -31,6 +32,7 @@ export function AppRoutes(){
       <Route path="services/:slug" element={<ServiceDetailPage/>}/>
       <Route path="services/catalog/:id" element={<CatalogDetailPage/>}/>
       <Route path="blogs" element={<BlogsPage/>}/>
+      <Route path="blogs/guides/:slug" element={<EditorialArticlePage/>}/>
       <Route path="blogs/:id" element={<BlogDetailPage/>}/>
       <Route path="contact" element={<ContactRoute/>}/>
       <Route path="terms-and-conditions" element={<TermsPage/>}/>
