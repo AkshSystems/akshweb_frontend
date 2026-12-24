@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { body, query } from "express-validator";
 import * as jobController from "../controllers/jobController.js";
-import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
+import { authenticateAdmin, optionalAdminRead } from "../middleware/authenticateAdmin.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -69,7 +69,7 @@ const updateRules = [
 ];
 
 // Public read routes
-router.get("/", listQuery, asyncHandler(jobController.listJobs));
+router.get("/", listQuery, asyncHandler(optionalAdminRead), asyncHandler(jobController.listJobs));
 router.get("/:id", mongoIdParam, asyncHandler(jobController.getJob));
 
 // Protected write routes (admin only)

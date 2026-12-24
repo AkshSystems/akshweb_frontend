@@ -1,46 +1,27 @@
-import jwt from "jsonwebtoken";
 import { supabase } from "../db/supabase.js";
-import { config } from "../config.js";
+import { verifyAdminToken } from "../utils/token.js";
+import { cookieToken,safeMethod,verifyRequest } from "../utils/security.js";
+import { checkSession,recordSecurity } from "../utils/securityStore.js";
 
-/**
- * Requires `Authorization: Bearer <JWT>`. Sets `req.admin`.
- */
-export async function authenticateAdmin(req, res, next) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) {
-    return res.status(401).json({ error: "Authentication required" });
-  }
-
-  const token = header.slice(7).trim();
-  if (!token) {
-    return res.status(401).json({ error: "Authentication required" });
-  }
-
+export async function authenticateAdmin(req,res,next){
+  res.set("Cache-Control","no-store");
+  const token=cookieToken(req.headers.cookie);
+  if(!token)return res.status(401).json({error:"Authentication required"});
   let payload;
-  try {
-    payload = jwt.verify(token, config.jwtSecret);
-  } catch (e) {
-    if (e.name === "TokenExpiredError") {
-      return res.status(401).json({ error: "Token expired" });
-    }
-    return res.status(401).json({ error: "Invalid token" });
+  try{payload=verifyAdminToken(token);}catch{return res.status(401).json({error:"Invalid or expired session"});}
+  if(!safeMethod(req.method)){
+    let permitted=false;verifyRequest(req,res,()=>{permitted=true;});if(!permitted)return;
   }
-
-  const { data: admin } = await supabase
-    .from("admins")
-    .select("id, email, name")
-    .eq("id", payload.sub)
-    .maybeSingle();
-
-  if (!admin) {
-    return res.status(401).json({ error: "Invalid or expired session" });
-  }
-
-  req.admin = {
-    id: admin.id,
-    _id: admin.id,
-    email: admin.email,
-    name: admin.name,
-  };
+  if(!await checkSession(payload.jti,payload.sub))return res.status(401).json({error:"Invalid or expired session"});
+  const {data:admin,error}=await supabase.from("admins").select("id, email, name").eq("id",payload.sub).maybeSingle();
+  if(error||!admin)return res.status(401).json({error:"Invalid or expired session"});
+  req.admin={id:admin.id,_id:admin.id,email:admin.email,name:admin.name};
+  req.sessionId=payload.jti;
+  if(!safeMethod(req.method))await recordSecurity("admin_write_attempt",admin.id);
+  next();
+}
+export function optionalAdminRead(req,res,next){
+  if(req.query.admin==="true")return authenticateAdmin(req,res,next);
+  if(req.query.admin!==undefined)return res.status(400).json({error:"Invalid view"});
   next();
 }

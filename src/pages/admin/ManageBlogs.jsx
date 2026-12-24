@@ -37,7 +37,7 @@ export default function ManageBlogs() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get("blogs");
+      const { data } = await api.get("blogs?admin=true");
       setItems(Array.isArray(data) ? data : (data?.data ?? []));
       setError(null);
       setSelectedIds([]); // Clear selection on reload

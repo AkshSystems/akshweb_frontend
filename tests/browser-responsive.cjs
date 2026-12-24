@@ -15,6 +15,7 @@ async function checkViewport(browser, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width <= 1024 });
   await context.addInitScript(()=>localStorage.setItem("aksh.analytics-consent.v1",JSON.stringify({choice:"declined",expires:Date.now()+86400000})));
   const contacts = [], applications = [], errors = [];
+  let adminSignedIn=false;
   let contactMode = "success";
   await context.route("**/*", async route => {
     const req = route.request(), u = new URL(req.url()), p = u.pathname, method = req.method();
@@ -28,8 +29,9 @@ async function checkViewport(browser, width, height) {
     if (p === "/api/jobs") return send([job, { ...job, id: "closed", _id: "closed", title: "Closed fixture", is_open: false }]);
     if (p === "/api/jobs/" + jobId) return send(job);
     if (p === "/api/testimonials") return send([]);
-    if (p === "/api/auth/login") return req.postDataJSON().password === "fixture-only" ? send({ token: "mock-token", admin }) : send({ error: "Invalid credentials" }, 401);
-    if (p === "/api/auth/me") return send({ admin });
+    if (p === "/api/auth/login") {adminSignedIn=req.postDataJSON().password === "fixture-only";return adminSignedIn?send({admin}):send({error:"Invalid credentials"},401);}
+    if (p === "/api/auth/logout") {adminSignedIn=false;return route.fulfill({status:204});}
+    if (p === "/api/auth/me") return adminSignedIn?send({ admin }):send({error:"Authentication required"},401);
     if (p === "/api/contacts" && method === "POST") {
       contacts.push(req.postDataJSON());
       if (contactMode === "error") return send({ error: "Unable to save enquiry" }, 422);

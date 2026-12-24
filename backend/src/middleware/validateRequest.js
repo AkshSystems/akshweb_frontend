@@ -5,7 +5,7 @@ export function validateRequest(req, res, next) {
   if (!result.isEmpty()) {
     return res.status(422).json({
       error: "Validation failed",
-      details: result.array({ onlyFirstError: false }),
+      details: result.array({ onlyFirstError: false }).map(({type,path,location,msg})=>({type,path,location,msg})),
     });
   }
   next();

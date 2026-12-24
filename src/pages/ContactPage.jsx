@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { Turnstile,useBotChallenge } from "../components/Turnstile.jsx";
 import { api } from "../services/api.js";
 import { trackEnquiry } from "../analytics/analytics.js";
 import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
@@ -17,6 +18,7 @@ const COMPANY = {
 };
 
 export default function ContactPage() {
+  const challenge=useBotChallenge();
   const [params] = useSearchParams();
   const [form, setForm] = useState(() => ({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) }));
   const [status, setStatus] = useState(null);
@@ -28,18 +30,18 @@ export default function ContactPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting||!challenge.ready) return;
     setSubmitting(true);
     setStatus(null);
     try {
-      const saved = await submitContact(api, form);
+      const saved = await submitContact(api, {...form,turnstileToken:challenge.token});
       trackEnquiry();
       setStatus({ type: "ok", text: contactSuccessMessage(saved) });
       setForm({ ...initialForm, subject: (params.get("subject") || "").slice(0, 200) });
     } catch (err) {
       setStatus({ type: "err", text: contactErrorMessage(err) });
     } finally {
-      setSubmitting(false);
+      setSubmitting(false);challenge.reset();
     }
   }
 
@@ -133,7 +135,8 @@ export default function ContactPage() {
                 />
               </label>
               <p className="ph-form-note">We use your details to respond to your enquiry. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link> before submitting.</p>
-              <button type="submit" className="contact-submit" disabled={submitting}>
+              <Turnstile challenge={challenge} action="contact"/>
+              <button type="submit" className="contact-submit" disabled={submitting||!challenge.ready}>
                 {submitting ? "Sending…" : "Send message"}
               </button>
             </form>

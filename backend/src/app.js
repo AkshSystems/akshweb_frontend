@@ -15,11 +15,12 @@ export function createApp({ serveStatic = false } = {}) {
   assertAuthEnv();
   const app = express();
   app.disable("x-powered-by");
+  app.use((req,res,next)=>{res.set("X-Content-Type-Options","nosniff");res.set("X-Frame-Options","DENY");res.set("Referrer-Policy","strict-origin-when-cross-origin");res.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");if(req.path.startsWith("/api/"))res.set("Cache-Control","no-store");next();});
   app.use(cors({
     origin: config.clientOrigin,
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    allowedHeaders: ["Content-Type", "X-Aksh-Request"],
     optionsSuccessStatus: 200,
   }));
   app.use(express.json({ limit: "1mb" }));

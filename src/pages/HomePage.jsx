@@ -5,26 +5,28 @@ import logo from "../assets/logo-white1.png";
 import { capabilities, enquiryHref, serviceHref } from "../content/capabilities.js";
 import { Arrow, SectionHead, ServiceCards, Approach } from "../components/premium/Design.jsx";
 import { usePublicData, isPublished } from "../components/premium/usePublicData.js";
+import { Turnstile,useBotChallenge } from "../components/Turnstile.jsx";
 import { api } from "../services/api.js";
 import { trackEnquiry } from "../analytics/analytics.js";
 import { submitContact, contactSuccessMessage, contactErrorMessage } from "../services/contact.js";
 import { blogShortDescription } from "../utils/blogExcerpt.js";
 
 function QuickEnquiry() {
+  const challenge=useBotChallenge();
   const [form,setForm] = useState({ name: "", email: "", message: "" });
   const [submitting,setSubmitting] = useState(false);
   const [status,setStatus] = useState(null);
   async function submit(event) {
     event.preventDefault();
-    if(submitting) return;
+    if(submitting||!challenge.ready) return;
     setSubmitting(true); setStatus(null);
     try {
-      const saved = await submitContact(api, form);
+      const saved = await submitContact(api, {...form,turnstileToken:challenge.token});
       trackEnquiry();
       setStatus({ ok:true, text:contactSuccessMessage(saved) });
       setForm({ name:"", email:"", message:"" });
     } catch (error) { setStatus({ok:false,text:contactErrorMessage(error)}); }
-    finally {setSubmitting(false);}
+    finally {setSubmitting(false);challenge.reset();}
   }
   return <form onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
     <h3>Tell us what you're working on.</h3>
@@ -32,7 +34,8 @@ function QuickEnquiry() {
     <label>Name<input name="name" required maxLength={120} autoComplete="name" value={form.name} onChange={e => setForm({...form,name:e.target.value})} placeholder="Your name"/></label>
     <label>Email<input name="email" required maxLength={254} autoComplete="email" type="email" value={form.email} onChange={e => setForm({...form,email:e.target.value})} placeholder="you@company.com"/></label>
     <label>Message<textarea name="message" required rows={4} maxLength={10000} value={form.message} onChange={e => setForm({...form,message:e.target.value})} placeholder="Your project, question or challenge"/></label>
-    <button className="ph-button" disabled={submitting}>{submitting?"Sending…":"Send message"}<Arrow/></button>
+    <Turnstile challenge={challenge} action="contact"/>
+    <button className="ph-button" disabled={submitting||!challenge.ready}>{submitting?"Sending…":"Send message"}<Arrow/></button>
     <p className="ph-form-note">Your information is used to respond to your enquiry. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link>.</p>
   </form>;
 }

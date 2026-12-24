@@ -5,7 +5,8 @@ import { normalizeRecord } from "../utils/normalize.js";
 export async function listBlogs(req, res) {
   let query = supabase.from("blogs").select("*").order("created_at", { ascending: false });
 
-  if (req.query.published === "true") {
+  if (!req.admin) query = query.eq("published", true);
+  else if (req.query.published === "true") {
     query = query.eq("published", true);
   } else if (req.query.published === "false") {
     query = query.eq("published", false);
@@ -23,6 +24,7 @@ export async function getBlog(req, res) {
     .from("blogs")
     .select("*")
     .eq("id", req.params.id)
+    .eq("published", true)
     .maybeSingle();
 
   if (error || !data) {

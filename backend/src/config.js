@@ -43,12 +43,20 @@ export const config = {
     jwksUrl: process.env.SUPABASE_JWKS_URL,
   },
   jwtSecret: process.env.JWT_SECRET,
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  jwtExpiresIn: "30m",
+  security: {
+    database: process.env.SECURITY_DB_ENABLED === "true",
+    totpSecrets: process.env.ADMIN_TOTP_SECRETS_JSON || "",
+    turnstileSecret: process.env.TURNSTILE_SECRET_KEY || "",
+    turnstileHosts: (process.env.TURNSTILE_HOSTNAMES || "akshsystems.com,www.akshsystems.com").split(",").map(x=>x.trim()).filter(Boolean),
+  },
   bcryptRounds: Number(process.env.BCRYPT_ROUNDS || 12),
   mail: readMailConfig(),
 };
 
 export function assertAuthEnv() {
+  if(config.security.totpSecrets && !config.security.database)throw new Error("MFA requires SECURITY_DB_ENABLED");
+  if(config.security.database && !config.supabase.secretKey)throw new Error("Security storage requires server-only Supabase key");
   if (!config.jwtSecret || config.jwtSecret.length < 16) {
     throw new Error(
       "JWT_SECRET must be set (recommended: at least 32 random characters)"

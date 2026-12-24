@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { Turnstile,useBotChallenge } from "../components/Turnstile.jsx";
 import { api } from "../services/api.js";
 import { PageHero, Arrow, EmptyState } from "../components/premium/Design.jsx";
 import { SeoHead } from "../seo/SeoHead.jsx";
@@ -11,6 +12,7 @@ function validExternal(value){
   try { const url=new URL(value); return ["https:","http:"].includes(url.protocol)?url.href:null; } catch { return null; }
 }
 function ApplicationForm({job}){
+  const challenge=useBotChallenge();
   const [form,setForm]=useState(initialForm);
   const [status,setStatus]=useState(null);
   const [submitting,setSubmitting]=useState(false);
@@ -18,16 +20,16 @@ function ApplicationForm({job}){
   function update(e){setForm(f=>({...f,[e.target.name]:e.target.value}));}
   async function submit(e){
     e.preventDefault();
-    if(guard.current) return;
+    if(guard.current||!challenge.ready) return;
     guard.current=true;setSubmitting(true);setStatus(null);
     try {
-      const {status:code,data}=await api.post("applications",{jobId:job.id||job._id,...Object.fromEntries(Object.entries(form).map(([k,v])=>[k,v.trim()||undefined]))});
+      const {status:code,data}=await api.post("applications",{jobId:job.id||job._id,turnstileToken:challenge.token,...Object.fromEntries(Object.entries(form).map(([k,v])=>[k,v.trim()||undefined]))});
       if(code!==201||!(data.id||data._id)) throw new Error("Application could not be confirmed.");
       setStatus({ok:true,text:"Application submitted successfully. Our team will review it."});
       setForm(initialForm);
     } catch(error){
       setStatus({ok:false,text:error.response?.status===422?"Please check your details and résumé link.":error.response?.status===400?"This position may no longer be accepting applications.":"We could not confirm your application. Please check with our team before retrying."});
-    }finally{guard.current=false;setSubmitting(false);}
+    }finally{guard.current=false;setSubmitting(false);challenge.reset();}
   }
   return <section className="ph-application" id="apply"><h2>Apply for this role</h2><p>Share your contact details and a link to your résumé.</p>
     {status&&<p role={status.ok?"status":"alert"} className={status.ok?"ph-status ph-success":"ph-status ph-error"}>{status.text}</p>}
@@ -38,7 +40,8 @@ function ApplicationForm({job}){
       <label>Résumé link<input name="resumeUrl" type="url" maxLength={2000} required value={form.resumeUrl} onChange={update} placeholder="https://…"/></label>
       <label>Cover letter (optional)<textarea name="coverLetter" rows={5} maxLength={10000} value={form.coverLetter} onChange={update}/></label>
       <p className="ph-form-note">We use your details and résumé link to review your application. Read our <Link to="/policies#privacy" target="_blank" rel="noopener noreferrer" aria-label="Privacy policy (opens in a new tab)">privacy policy</Link> before submitting.</p>
-      <button className="ph-button" disabled={submitting}>{submitting?"Submitting…":"Submit application"}<Arrow/></button>
+      <Turnstile challenge={challenge} action="application"/>
+      <button className="ph-button" disabled={submitting||!challenge.ready}>{submitting?"Submitting…":"Submit application"}<Arrow/></button>
     </form>
   </section>;
 }

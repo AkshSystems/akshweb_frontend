@@ -31,7 +31,7 @@ export default function ManageServices() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get("services");
+      const { data } = await api.get("services?admin=true");
       setItems(Array.isArray(data) ? data : []);
       setError(null);
     } catch (e) {
