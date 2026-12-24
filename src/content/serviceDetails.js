@@ -31,6 +31,8 @@ export const serviceDetails = {
       { title: "Delivery practices", items: ["Git", "Automated testing", "Docker", "CI/CD"] },
     ],
     faqs: [
+      { question: "What should I compare when choosing a custom software development company in India?", answer: "Compare discovery approach, relevant work, architecture decisions, integration experience, testing, source code access, handover and ongoing support. Ask each provider to estimate against the same requirements and explain exclusions, dependencies and acceptance criteria." },
+      { question: "Can a small business start with an MVP instead of a full system?", answer: "Yes. A first release can focus on one core workflow, such as managing orders or approvals, with the roles and reports needed to operate it. Validate adoption and error handling before expanding; preserve an upgrade path for later integrations." },
       { question: "Can you improve an existing application instead of rebuilding it?", answer: "Yes, an assessment can identify which parts are worth keeping, where targeted fixes would help, and whether a phased modernization is more suitable than a complete rebuild." },
       { question: "How is project scope and pricing determined?", answer: "Scope depends on the workflows, users, integrations, security needs and deployment requirements. We define an agreed initial scope before estimating effort and discussing commercials." },
       { question: "Can the software connect with our current tools?", answer: "Integration feasibility depends on available APIs, data access, permissions and vendor limitations. We review those constraints during discovery before committing to an integration." },
@@ -67,6 +69,8 @@ export const serviceDetails = {
       { title: "Hosting & delivery", items: ["Vercel", "Cloud hosting", "GitHub Actions"] },
     ],
     faqs: [
+      { question: "What should a corporate website development proposal include?", answer: "A useful proposal covers information architecture, content ownership, responsive design, accessibility, enquiry handling, search metadata, hosting and launch checks. Define what is included in maintenance and how website URLs will be preserved if redesigning an existing site." },
+      { question: "What is the difference between a website and a custom web application?", answer: "A website primarily publishes information and supports discovery; a web application lets users complete tasks such as managing bookings, approvals or customer records. If authentication, business rules or integrations are central, plan the application workflow and access controls as part of the project." },
       { question: "Will the website work on mobile and desktop?", answer: "Responsive layouts, readable typography, navigation and form usability are part of the design process. Supported browsers and devices are agreed during planning and checked before release." },
       { question: "Can we update our website content ourselves?", answer: "Where self-service content updates are needed, we can plan an appropriate CMS or admin interface for approved content types, user roles and publication workflows." },
       { question: "Will SEO and performance be included?", answer: "We can include semantic markup, page metadata, image optimization, crawlability and performance testing within the agreed scope. Search placement depends on many factors and is not guaranteed." },
@@ -103,6 +107,7 @@ export const serviceDetails = {
       { title: "App capabilities", items: ["Authentication", "Push notifications", "Offline data patterns"] },
     ],
     faqs: [
+      { question: "What should we prepare before requesting a mobile app estimate?", answer: "Identify the key user journey, platforms, login roles, offline requirements, integrations, notification needs and store submission responsibilities. Agree how to test devices and app releases; these details help separate a first release from later features." },
       { question: "Can one app support both Android and iOS?", answer: "Cross-platform frameworks can share much of the application code. We compare them with native approaches based on specific device features, performance, user experience and long-term maintenance." },
       { question: "Can the app work with our existing website or backend?", answer: "Yes, provided the existing systems offer suitable interfaces and authorized access. Discovery assesses APIs, authentication, data formats and any necessary backend changes." },
       { question: "Do you assist with app store publication?", answer: "Release preparation and submission support can be included in the agreed scope. Publisher accounts, policies, fees and store review outcomes remain subject to the relevant platform." },
@@ -138,6 +143,7 @@ export const serviceDetails = {
       { title: "Operations", items: ["Logging", "Monitoring", "Managed databases", "Backups"] },
     ],
     faqs: [
+      { question: "What belongs in a cloud migration and DevOps project brief?", answer: "List current services, databases, traffic, dependencies, access requirements, recovery objectives and release processes. Include monitoring, secrets management, rollout validation, backups and rollback responsibilities when comparing proposals." },
       { question: "Which cloud provider is right for our business?", answer: "The choice depends on workload requirements, existing contracts, team skills, data location, pricing and operational needs. We can compare suitable options rather than assume one provider fits everyone." },
       { question: "Can migration be completed without downtime?", answer: "We assess dependencies and design a transition plan to reduce disruption. Achievable downtime depends on the application, data synchronization, vendor constraints and required testing." },
       { question: "Can you help manage cloud costs?", answer: "We can review resource utilization, architecture and deployment patterns to identify savings opportunities. Actual costs and savings depend on usage, provider pricing and operational requirements." },
@@ -173,6 +179,7 @@ export const serviceDetails = {
       { title: "Delivery safeguards", items: ["Code review", "CI security checks", "Logging", "Remediation tracking"] },
     ],
     faqs: [
+      { question: "What deliverables should we agree before an application security review?", answer: "Agree authorized scope, exclusions, access arrangements, reporting format, severity criteria and remediation ownership. A useful report separates verified findings from assumptions and includes validation steps for agreed fixes." },
       { question: "Do you need permission before a security assessment?", answer: "Yes. An assessment requires explicit authorization, a defined scope and agreed constraints. We do not assess systems outside the authorized engagement." },
       { question: "Can you help fix the findings?", answer: "Remediation planning and implementation support can be agreed separately or as part of the project, depending on access, ownership and the nature of the findings." },
       { question: "Does a review guarantee a secure or compliant system?", answer: "No. Security changes as systems, threats and configurations evolve. A scoped review identifies issues observed within its boundaries and does not constitute a guarantee or formal compliance certification." },
@@ -208,6 +215,7 @@ export const serviceDetails = {
       { title: "Evaluation & controls", items: ["Human review", "Logging", "Access controls", "Quality evaluation"] },
     ],
     faqs: [
+      { question: "How can a small business evaluate an AI workflow before committing?", answer: "Choose a narrow task, use authorized representative data, compare the output with a non-AI baseline, and define accuracy, review, cost and exception criteria. Decide when humans must approve outputs and what happens when the automation fails." },
       { question: "Do we need AI for every automation project?", answer: "No. Rule-based workflows can be more predictable, simpler and less costly for structured tasks. We first assess whether conventional automation or AI better fits the problem." },
       { question: "How will customer and business data be handled?", answer: "Data access, retention, authorization, model-provider terms and privacy requirements should be assessed during discovery. We agree on processing boundaries before connecting production data." },
       { question: "Can AI outputs be incorrect?", answer: "Yes. Models can return incomplete or inaccurate results. We plan evaluation, safeguards, human review and fallback paths according to the consequences of errors and the agreed use case." },
