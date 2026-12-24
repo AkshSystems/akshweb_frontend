@@ -20,3 +20,15 @@ test("all six capabilities have distinct decision guides, preparation checklist 
   assert.deepEqual(list.itemListElement.map(x=>x.url),capabilities.map(c=>SITE+"/services/"+c.slug));
   assert.equal(graph.find(x=>x["@type"]==="CollectionPage").mainEntity["@id"],list["@id"]);
 });
+
+import { serviceDetails } from "../src/content/serviceDetails.js";
+test("buyer-intent FAQs remain differentiated and provide substantive answers",()=>{
+  const all=Object.values(serviceDetails).flatMap(x=>x.faqs);
+  assert.equal(new Set(all.map(x=>x.question)).size,all.length);
+  for(const c of capabilities){
+    assert.ok(serviceDetails[c.slug].faqs.length>=4,c.slug);
+    assert.ok(serviceDetails[c.slug].faqs.every(x=>x.answer.length>90),c.slug);
+  }
+  assert.match(staticMeta("/services/software-engineering").title,/Custom Software Development Company in India/);
+  assert.match(staticMeta("/services/web-development").title,/Web Development Company in India/);
+});

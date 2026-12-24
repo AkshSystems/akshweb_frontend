@@ -21,6 +21,16 @@ export default function ProjectBriefPage(){
       <p>Compare proposals against the same brief, not just the quoted price. Ask each provider to explain assumptions, exclusions, testing, handover and maintenance.</p>
       <div className="ph-related"><Link to="/services/software-engineering">Custom software engineering <Arrow diagonal/></Link><Link to="/services/web-development">Web development <Arrow diagonal/></Link><Link to="/international">Working across borders <Arrow diagonal/></Link></div>
     </div></section>
+    <section className="ph-section" aria-labelledby="in-house-example"><div className="ph-container">
+      <h2 id="in-house-example">In-house engineering example: the AKSH Systems website</h2>
+      <p className="ph-lead">Our own corporate website illustrates how a project brief can connect public content, an enquiry workflow and deployment requirements. This is an internal project, not a client case study or a claim about commercial results.</p>
+      <div className="ph-values-grid">
+        <article><h3>Public website and discovery</h3><p>React and Vite generate static HTML for the main public pages at build time. Page-specific titles, canonical URLs, structured data and sitemaps make those pages available without waiting for client-side rendering.</p></article>
+        <article><h3>Enquiry workflow and failure handling</h3><p>The Express API stores an enquiry in Supabase before attempting separate customer and company emails through Nodemailer. Mail failures do not erase saved enquiries; the interface distinguishes the saved request from confirmation delivery.</p></article>
+        <article><h3>Release and handover</h3><p>A single repository contains the website and API. GitHub Actions checks tests, build output and Docker configuration, while Vercel supplies deployment previews. The IndexNow script verifies the production release marker before notifying participating search engines.</p></article>
+      </div>
+      <p>Review the <a className="ph-text-link" href="https://github.com/AkshSystems/akshweb_frontend">public implementation and operational documentation</a> to see the architecture and trade-offs. For a similar project, agree enquiry persistence, delivery status, crawlable content and release checks as explicit acceptance criteria.</p>
+    </div></section>
     <CTA title="Ready to discuss your brief?" text="Share a summary of your requirements with our team. You do not need to complete every field before starting a conversation."/>
   </>;
 }

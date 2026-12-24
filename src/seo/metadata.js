@@ -18,18 +18,18 @@ const organization = {
 };
 const website = { "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, url: SITE + "/", publisher: { "@id": organization["@id"] }, inLanguage: "en" };
 const serviceMeta = {
-  "software-engineering": ["Custom Software Development & Engineering", "Build maintainable custom software, business applications, portals, APIs and system integrations with AKSH Systems. Discuss your software requirements."],
-  "web-development": ["Web Development & Website Design", "Professional web development for corporate websites, e-commerce, customer portals and responsive digital experiences. Plan your website with AKSH Systems."],
-  "mobile-app-development": ["Mobile App Development Services", "Build intuitive mobile applications for customers and teams, with cross-platform engineering, backend integration, testing and release support."],
-  "cloud-services": ["Cloud Consulting & DevOps Services", "Plan cloud migration, infrastructure automation, CI/CD, monitoring and scalable architecture with AKSH Systems' cloud engineering services."],
-  "cybersecurity": ["Cybersecurity Consulting & Security Solutions", "Improve application and infrastructure security through risk assessment, secure development, access hardening and practical remediation planning."],
-  "ai-automation": ["AI Integration & Business Automation", "Explore AI-enabled workflows, business process automation, application integrations, monitoring and human oversight with AKSH Systems."],
+  "software-engineering": ["Custom Software Development Company in India", "India-based custom software development for business applications, portals, MVPs, legacy modernization and API integrations. Discuss your requirements."],
+  "web-development": ["Web Development Company in India", "Professional corporate website design, e-commerce development and responsive web applications for businesses in India and internationally."],
+  "mobile-app-development": ["Android & iOS Mobile App Development Services", "Build intuitive mobile applications for customers and teams, with cross-platform engineering, backend integration, testing and release support."],
+  "cloud-services": ["Cloud Consulting, Migration & DevOps Services", "Plan cloud migration, infrastructure automation, CI/CD, monitoring and scalable architecture with AKSH Systems' cloud engineering services."],
+  "cybersecurity": ["Cybersecurity Consulting & Application Security", "Improve application and infrastructure security through risk assessment, secure development, access hardening and practical remediation planning."],
+  "ai-automation": ["AI Integration & Business Process Automation", "Explore AI-enabled workflows, business process automation, application integrations, monitoring and human oversight with AKSH Systems."],
 };
 const pages = {
-  "/": ["IT Consulting & Software Development Company", "AKSH Systems Private Limited provides custom software, web and mobile app development, cloud consulting, cybersecurity and AI automation for businesses.", "Home", "WebPage"],
+  "/": ["Software Development & IT Consulting in India", "India-based AKSH Systems offers custom software, web and mobile app development, cloud consulting, cybersecurity and AI automation for businesses.", "Home", "WebPage"],
   "/about": ["About Us | IT Consulting & Engineering", "Meet AKSH Systems Private Limited, an independent technology services company focused on dependable software engineering, security and client collaboration.", "About us", "AboutPage"],
   "/services": ["IT Services & Digital Engineering Solutions", "Explore AKSH Systems' software engineering, web development, mobile apps, cloud services, cybersecurity and AI automation capabilities.", "Services", "CollectionPage"],
-  "/international": ["International Software & Web Development Partner", "Plan a remote technology engagement with India-based AKSH Systems. Explore delivery considerations for India, US, UK, UAE, Canada and Australia.", "International engagements", "WebPage"],
+  "/international": ["Remote Software & Web Development Partner in India", "Plan a remote technology engagement with India-based AKSH Systems. Explore delivery considerations for India, US, UK, UAE, Canada and Australia.", "International engagements", "WebPage"],
   "/resources/software-project-brief": ["Software Project Brief Template & Checklist", "Free software project brief checklist and editable template for scoping features, integrations, security, acceptance criteria, budget and delivery.", "Software project brief", "WebPage"],
   "/blogs": ["Technology Insights & Engineering Articles", "Explore articles on software engineering, technology architecture, cybersecurity, cloud infrastructure and building useful digital products.", "Insights", "CollectionPage"],
   "/career": ["Careers & Engineering Opportunities", "Explore open roles at AKSH Systems and learn about our approach to thoughtful engineering, collaboration and professional growth.", "Careers", "CollectionPage"],
@@ -67,7 +67,7 @@ export function staticMeta(path) {
   if (!row) return excluded(path==="/admin"?"Admin access":"Page not found");
   const [title,desc,name,type]=row;
   const item=capabilities.find(c=>path==="/services/"+c.slug);
-  const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:markets.map(({name})=>({"@type":"Country",name}))}]:[];
+  const extra=item?[{"@type":"Service","@id":SITE+path+"#service",name:item.title,serviceType:item.title,description:item.description,url:SITE+path,provider:{"@id":organization["@id"]},areaServed:markets.map(({name})=>({"@type":"Country",name}))}]:[];
   if(path==="/services") extra.push({"@type":"ItemList","@id":SITE+path+"#capabilities",name:"AKSH Systems services",itemListElement:capabilities.map((c,i)=>({"@type":"ListItem",position:i+1,name:c.title,url:SITE+"/services/"+c.slug}))});
   return make(path,title,desc,name,type,extra);
 }
