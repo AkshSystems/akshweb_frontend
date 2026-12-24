@@ -29,8 +29,19 @@ jobs:
         with:
           fetch-depth: 0
       - name: Gitleaks secret scan (redacted)
-        run: docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git --redact --no-banner --log-opts="HEAD" /repo
+        run: |
+          set -euo pipefail
+          out=$(mktemp -d)
+          chmod 777 "$out"
+          trap 'rm -rf "$out"' EXIT
+          rc=0
+          docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" -v "$out:/out" zricethezav/gitleaks:v8.24.3 git --redact=100 --no-banner --log-opts="HEAD" --report-format=json --report-path=/out/findings.json /repo || rc=$?
+          if [ -f "$out/findings.json" ]; then
+            python3 -c 'import json,sys; print(json.dumps([{k:f.get(k) for k in ("RuleID","File","StartLine","Commit")} for f in json.load(open(sys.argv[1]))], indent=2))' "$out/findings.json"
+          fi
+          exit "$rc"
       - name: Semgrep static analysis (advisory)
+        if: always()
         continue-on-error: true
         run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.120.0 semgrep scan --config p/owasp-top-ten --error /src
   database:
