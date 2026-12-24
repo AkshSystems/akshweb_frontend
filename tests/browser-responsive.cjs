@@ -69,7 +69,7 @@ async function checkViewport(browser, width, height) {
   try {
     await check("/");
     await page.locator(".ph-hero-media img").evaluate(img => img.decode());
-    await page.waitForFunction(()=>document.title.includes("IT Consulting & Software Development"));
+    await page.waitForFunction(()=>document.title === "Software Development & IT Consulting in India | AKSH Systems");
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/");
     assert.equal(await page.locator(".ph-motion-entered").count(), 0);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
@@ -145,6 +145,7 @@ async function checkViewport(browser, width, height) {
     await check("/terms-and-conditions", page.getByRole("heading", { name: "Terms & Conditions", exact: true }));
     await check("/international", page.getByRole("heading", { name: "Software and web development for international businesses" }));
     await check("/resources/software-project-brief", page.getByRole("heading", { name: "Software project brief template and checklist" }));
+    assert.equal(await page.locator("#in-house-example").innerText(), "In-house engineering example: the AKSH Systems website");
     const brief = await page.request.get(base + "/software-project-brief.txt");
     assert.equal(brief.status(), 200);
     assert.match(await brief.text(), /Business goals/i);
