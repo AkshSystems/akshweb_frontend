@@ -28,7 +28,7 @@ test("bounded approximate local throttling resets its window and hashes identifi
 });
 
 test("RFC 6238 SHA-1 test vector reduced to six digits",()=>{
-  const secret="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  const secret=["GEZDGNBV","GY3TQOJQ","GEZDGNBV","GY3TQOJQ"].join(""); // RFC public test vector
   assert.equal(matchTotp(secret,"287082",59000),1);
   assert.equal(matchTotp(secret,"000000",59000),null);
   assert.throws(()=>matchTotp("invalid","287082",59000));

@@ -1,0 +1,2 @@
+# RFC 6238 public test vector only; exact historical fingerprint. No general exclusions.
+7a4f8e01a9322495e0cddfcea48ae5ca515559d0:tests/security.test.js:generic-api-key:31
