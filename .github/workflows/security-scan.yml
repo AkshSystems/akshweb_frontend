@@ -1,0 +1,80 @@
+name: Security scanning
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * 1'
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Dependency vulnerability report (high or critical)
+        run: npm audit --audit-level=high
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks secret scan (redacted)
+        run: |
+          set -euo pipefail
+          out=$(mktemp -d)
+          chmod 777 "$out"
+          trap 'rm -rf "$out"' EXIT
+          rc=0
+          docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" -v "$out:/out" zricethezav/gitleaks:v8.24.3 git --redact=100 --no-banner --log-opts="HEAD" --report-format=json --report-path=/out/findings.json /repo || rc=$?
+          if [ -f "$out/findings.json" ]; then
+            python3 -c 'import json,sys; print(json.dumps([{k:f.get(k) for k in ("RuleID","File","StartLine","Commit")} for f in json.load(open(sys.argv[1]))], indent=2))' "$out/findings.json"
+          fi
+          exit "$rc"
+      - name: Semgrep static analysis
+        if: always()
+        run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.120.0 semgrep scan --config p/owasp-top-ten --error /src
+  database:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: security_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres -d security_fixture"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Verify database migration in isolated PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U postgres -d security_fixture "$@"; }
+          pg -c 'create role anon; create role authenticated; create role service_role bypassrls;'
+          pg < backend/scripts/schema.sql
+          pg < backend/scripts/security-hardening.sql
+          pg < backend/scripts/security-hardening.sql
+          pg < backend/scripts/verify-security.sql
+  container:
+    # Manual and weekly to avoid duplicate expensive image builds on every PR.
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: docker build -t akshweb:security .
+      - name: Trivy image vulnerability scan
+        run: |
+          docker save akshweb:security -o /tmp/akshweb.tar
+          docker run --rm -v /tmp/akshweb.tar:/image.tar:ro aquasec/trivy:0.61.1 image --input /image.tar --severity HIGH,CRITICAL --exit-code 1

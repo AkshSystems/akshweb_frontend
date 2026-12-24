@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { body, query } from "express-validator";
 import * as blogController from "../controllers/blogController.js";
-import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
+import { authenticateAdmin, optionalAdminRead } from "../middleware/authenticateAdmin.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -59,7 +59,7 @@ const updateRules = [
 ];
 
 // Public read routes
-router.get("/", listQuery, asyncHandler(blogController.listBlogs));
+router.get("/", listQuery, asyncHandler(optionalAdminRead), asyncHandler(blogController.listBlogs));
 router.get("/:id", mongoIdParam, asyncHandler(blogController.getBlog));
 
 // Protected write routes (admin only)

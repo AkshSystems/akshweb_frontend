@@ -4,6 +4,7 @@ import * as applicationController from "../controllers/applicationController.js"
 import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
+import { formLimit,botCheck } from "../middleware/publicFormSecurity.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
 const router = Router();
@@ -43,7 +44,7 @@ const createRules = [
     .trim()
     .notEmpty()
     .withMessage("resumeUrl is required")
-    .isURL()
+    .isURL({protocols:["http","https"],require_protocol:true})
     .withMessage("resumeUrl must be a valid URL (e.g. GitHub, Google Drive, or Portfolio link)")
     .isLength({ max: 2000 }),
   body("coverLetter")
@@ -55,7 +56,7 @@ const createRules = [
 ];
 
 /** Public endpoint to apply for a job */
-router.post("/", createRules, asyncHandler(applicationController.createApplication));
+router.post("/", createRules, asyncHandler(formLimit("application",5,90)), asyncHandler(botCheck("application")), asyncHandler(applicationController.createApplication));
 
 /** Admin-only endpoints to manage applications */
 router.get(

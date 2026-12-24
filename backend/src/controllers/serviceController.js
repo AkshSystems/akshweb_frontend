@@ -9,7 +9,8 @@ export async function listServices(req, res) {
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
-  if (req.query.active === "true") {
+  if (!req.admin) query = query.eq("is_active", true);
+  else if (req.query.active === "true") {
     query = query.eq("is_active", true);
   } else if (req.query.active === "false") {
     query = query.eq("is_active", false);
@@ -27,6 +28,7 @@ export async function getService(req, res) {
     .from("services")
     .select("*")
     .eq("id", req.params.id)
+    .eq("is_active", true)
     .maybeSingle();
 
   if (error || !data) {

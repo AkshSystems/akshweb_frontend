@@ -4,7 +4,8 @@ import { normalizeRecord } from "../utils/normalize.js";
 export async function listJobs(req, res) {
   let query = supabase.from("jobs").select("*").order("created_at", { ascending: false });
 
-  if (req.query.open === "true") {
+  if (!req.admin) query = query.eq("is_open", true);
+  else if (req.query.open === "true") {
     query = query.eq("is_open", true);
   } else if (req.query.open === "false") {
     query = query.eq("is_open", false);
@@ -22,6 +23,7 @@ export async function getJob(req, res) {
     .from("jobs")
     .select("*")
     .eq("id", req.params.id)
+    .eq("is_open", true)
     .maybeSingle();
 
   if (error || !data) {

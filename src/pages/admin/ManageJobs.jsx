@@ -39,7 +39,7 @@ export default function ManageJobs() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data } = await api.get("jobs");
+      const { data } = await api.get("jobs?admin=true");
       setItems(Array.isArray(data) ? data : (data?.data ?? []));
       setError(null);
     } catch (e) {

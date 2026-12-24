@@ -9,7 +9,7 @@ import {
   Settings, PostAdd, Comment, Work, ContactMail, Logout, 
   AccountCircle, AssignmentInd, Menu as MenuIcon
 } from "@mui/icons-material";
-import { api, getAdminToken, setAdminToken } from "../services/api.js";
+import { api } from "../services/api.js";
 import ManageServices from "./admin/ManageServices.jsx";
 import ManageBlogs from "./admin/ManageBlogs.jsx";
 import ManageTestimonials from "./admin/ManageTestimonials.jsx";
@@ -202,6 +202,8 @@ const theme = createTheme({
 function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp,setOtp]=useState("");
+  const [mfaRequired,setMfaRequired]=useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -210,10 +212,10 @@ function LoginScreen({ onLogin }) {
     setLoading(true);
     setError(null);
     try {
-      const { data } = await api.post("/auth/login", { email: email.trim(), password });
-      setAdminToken(data.token);
-      onLogin(data.token, data.admin);
+      const { data } = await api.post("/auth/login", { email: email.trim(), password, ...(otp?{otp}:{}) });
+      onLogin(data.admin);
     } catch (err) {
+      if(err.response?.data?.mfaRequired)setMfaRequired(true);
       setError(err.response?.data?.error || err.message || "Login failed.");
     } finally {
       setLoading(false);
@@ -250,6 +252,7 @@ function LoginScreen({ onLogin }) {
               variant="filled"
               value={password} onChange={e => setPassword(e.target.value)}
             />
+            {mfaRequired&&<TextField fullWidth label="Authenticator code" required value={otp} onChange={e=>setOtp(e.target.value)} inputProps={{inputMode:"numeric",maxLength:6,autoComplete:"one-time-code"}} variant="filled"/>}
             <Button 
               fullWidth variant="contained" type="submit" size="large" 
               disabled={loading} sx={{ mt: 2, height: 50, fontSize: '0.9rem', backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}
@@ -264,34 +267,32 @@ function LoginScreen({ onLogin }) {
 }
 
 export default function AdminDashboardPage() {
-  const [token, setToken] = useState(() => getAdminToken());
   const [admin, setAdmin] = useState(null);
+  const [checking,setChecking]=useState(true);
+  const [logoutError,setLogoutError]=useState("");
   const [section, setSection] = useState("services");
   const compact = useMediaQuery(theme.breakpoints.down("md"));
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { if (!compact) setMenuOpen(false); }, [compact]);
 
-  useEffect(() => {
-    if (!token) { setAdmin(null); return; }
-    let cancelled = false;
-    api.get("/auth/me")
-      .then(res => { if (!cancelled) setAdmin(res.data.admin); })
-      .catch(() => {
-        if (!cancelled) {
-          setAdminToken(null);
-          setToken(null);
-          setAdmin(null);
-        }
-      });
-    return () => { cancelled = true; };
-  }, [token]);
-
-  if (!token) return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <LoginScreen onLogin={(t, a) => { setToken(t); setAdmin(a); }} />
-    </ThemeProvider>
-  );
+  useEffect(()=>{
+    let active=true;
+    api.get("/auth/me").then(({data})=>{if(active)setAdmin(data.admin);}).catch(()=>{}).finally(()=>{if(active)setChecking(false);});
+    return ()=>{active=false;};
+  },[]);
+  useEffect(()=>{
+    if(!admin)return;
+    const check=()=>api.get("/auth/me").catch(error=>{if(error.response?.status===401)setAdmin(null);});
+    const timer=setInterval(check,60000);
+    return ()=>clearInterval(timer);
+  },[admin]);
+  async function logout(){
+    setLogoutError("");
+    try{await api.post("/auth/logout");setMenuOpen(false);setAdmin(null);}
+    catch(error){if(error.response?.status===401)setAdmin(null);else setLogoutError("Sign-out could not be confirmed. Please try again.");}
+  }
+  if(checking)return <p role="status">Checking session…</p>;
+  if(!admin)return <ThemeProvider theme={theme}><CssBaseline/><LoginScreen onLogin={setAdmin}/></ThemeProvider>;
 
   return (
     <ThemeProvider theme={theme}>
@@ -375,12 +376,13 @@ export default function AdminDashboardPage() {
                 );
               })}
             </List>
+            {logoutError&&<Alert severity="error">{logoutError}</Alert>}
             <Box sx={{ p: 2, borderTop: '1px solid #1F2937' }}>
               <Button 
                 fullWidth 
                 variant="text" 
                 startIcon={<Logout />}
-                onClick={() => { setMenuOpen(false); setAdminToken(null); setToken(null); }}
+                onClick={logout}
                 sx={{ 
                   borderRadius: 2, 
                   color: '#6B7280', 
