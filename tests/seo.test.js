@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { STATIC_PATHS, SITE, staticMeta, articleMeta, jobMeta, pendingMeta, normalizePath } from "../src/seo/metadata.js";
+import { editorialArticles, editorialPath } from "../src/content/editorialArticles.js";
 import { capabilities } from "../src/content/capabilities.js";
 
 test("all public pages have unique titles, descriptions, canonicals and structured data",()=>{
-  assert.equal(STATIC_PATHS.length,16);
+  assert.equal(STATIC_PATHS.length,16+editorialArticles.length);
   const titles=new Set(), descriptions=new Set();
   for(const path of STATIC_PATHS){
     const m=staticMeta(path);
@@ -39,4 +40,20 @@ test("private, missing and unpublished content is not indexed; dynamic pages nev
   assert.ok(article.schema["@graph"].some(x=>x["@type"]==="BlogPosting"&&x.datePublished&&x.author["@type"]==="Organization"));
   assert.match(jobMeta("/career/id",{title:"Closed role",is_open:false}).robots,/noindex/);
   assert.equal(jobMeta("/career/id",{title:"Engineer",is_open:true,description:"Join our software team."}).canonical,SITE+"/career/id");
+});
+
+ test("editorial guides have crawlable URLs, matching article schema and valid internal references",()=>{
+  assert.equal(editorialArticles.length,4);
+  for(const a of editorialArticles){
+    const path=editorialPath(a.slug),m=staticMeta(path);
+    assert.ok(STATIC_PATHS.includes(path));
+    assert.equal(m.type,"article");
+    const article=m.schema["@graph"].find(x=>x["@type"]==="BlogPosting");
+    assert.equal(article.headline,a.title);
+    assert.equal(article.author["@id"],SITE+"/#organization");
+    assert.equal(article.dateCreated,a.dateCreated);
+    assert.ok(a.sections.length>=4 && a.sources.length>=1);
+    for(const {path:link} of a.links)assert.ok(STATIC_PATHS.includes(link),link);
+  }
+  assert.match(staticMeta("/blogs/guides/missing").robots,/noindex/);
 });

@@ -1,6 +1,7 @@
 import { readFileSync,existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { STATIC_PATHS,SITE,staticMeta } from "../src/seo/metadata.js";
+import { editorialArticles, editorialPath } from "../src/content/editorialArticles.js";
 const read=p=>readFileSync("dist/"+p,"utf8");
 const sitemap=read("sitemap.xml");
 for(const path of STATIC_PATHS){
@@ -38,4 +39,12 @@ assert.match(read("services/software-engineering.html"),/What should I compare w
 assert.match(read("services/web-development.html"),/What should a corporate website development proposal include/);
 assert.match(read("services.html"),/href="\/international"/);
 assert.match(read("blogs.html"),/href="\/resources\/software-project-brief"/);
+for(const article of editorialArticles){
+  const path=editorialPath(article.slug);
+  const html=read(path.slice(1)+".html");
+  assert.match(html,/"@type":"BlogPosting"/);
+  assert.ok(read("blogs.html").includes(`href="${path}"`),path+" listing link");
+  for(const section of article.sections) assert.ok(html.includes(section.heading.replace(/&/g,"&amp;")),path+" full article content");
+  for(const link of article.links) assert.ok(html.includes(`href="${link.path}"`),path+" related link");
+}
 console.log(`SEO build verified — ${STATIC_PATHS.length} HTML pages, canonical URLs, structured data, assets and sitemaps`);
