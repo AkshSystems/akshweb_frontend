@@ -5,14 +5,20 @@ on:
     # 08:47 IST daily (03:17 UTC).
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 'Send a labelled simulated failure report; production is untouched'
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/db-keepalive.yml'
+      - 'scripts/db-health-mail.py'
 
-# GitHub sends native completion notifications to the triggering account.
-# Email routing and success/failure preferences are account settings, not YAML.
-permissions: {}
+# Native GitHub completion notifications remain a fallback if email delivery fails.
+permissions:
+  contents: read
 
 concurrency:
   group: akshweb-db-keepalive
@@ -22,9 +28,19 @@ jobs:
   ping:
     name: Verify production database readiness
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
+      - name: Checkout report generator
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test branded email generation without sending
+        run: python3 scripts/db-health-mail.py --self-test
       - name: Check database reachability and report status
+        id: check
+        env:
+          SIMULATE_FAILURE: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.simulate_failure }}
         shell: bash
         run: |
           set -euo pipefail
@@ -36,7 +52,13 @@ jobs:
           database='Not verified'
           detail='Unexpected readiness response'
           http='000'
-          if http="$(curl --proto '=https' --silent --show-error \
+          simulated=false
+          if [[ "$SIMULATE_FAILURE" == 'true' ]]; then
+            simulated=true
+            database='Simulated unreachable'
+            http='503 (simulated)'
+            detail='TEST ONLY: simulated database failure; no production request was made'
+          elif http="$(curl --proto '=https' --silent --show-error \
               --connect-timeout 10 --max-time 25 --retry 2 --retry-delay 5 \
               --retry-max-time 90 --output "$response" --write-out '%{http_code}' "$endpoint")"; then
             if [[ "$http" == '200' ]] && jq -e '.status == "ok" and .database == "reachable"' "$response" >/dev/null 2>&1; then
@@ -54,14 +76,25 @@ jobs:
             detail="Readiness request failed (curl exit $curl_exit)"
           fi
 
+          checked_at="$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S %Z')"
+          duration="$(( $(date +%s) - started )) seconds"
+          {
+            printf 'result=%s\n' "$result"
+            printf 'database=%s\n' "$database"
+            printf 'detail=%s\n' "$detail"
+            printf 'http=%s\n' "$http"
+            printf 'checked_at=%s\n' "$checked_at"
+            printf 'duration=%s\n' "$duration"
+            printf 'simulated=%s\n' "$simulated"
+          } >> "$GITHUB_OUTPUT"
           {
             printf '## Supabase database health: %s\n\n' "$result"
             printf '| Check | Result |\n| --- | --- |\n'
             printf '| Database | %s |\n' "$database"
             printf '| Details | %s |\n' "$detail"
             printf '| HTTP status | %s |\n' "$http"
-            printf '| Checked at (IST) | %s |\n' "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S %Z')"
-            printf '| Duration | %s seconds |\n' "$(( $(date +%s) - started ))"
+            printf '| Checked at (IST) | %s |\n' "$checked_at"
+            printf '| Duration | %s |\n' "$duration"
             printf '| Trigger | %s |\n' "$GITHUB_EVENT_NAME"
             printf '\nEndpoint: %s\n' "$endpoint"
           } >> "$GITHUB_STEP_SUMMARY"
@@ -72,3 +105,17 @@ jobs:
             echo "::error title=Database health check failed::$database - $detail"
             exit 1
           fi
+      - name: Send branded report via Titan SMTP
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        env:
+          TITAN_SMTP_USER: ${{ secrets.TITAN_SMTP_USER }}
+          TITAN_SMTP_PASSWORD: ${{ secrets.TITAN_SMTP_PASSWORD }}
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+          DB_RESULT: ${{ steps.check.outputs.result }}
+          DB_STATUS: ${{ steps.check.outputs.database }}
+          DB_DETAIL: ${{ steps.check.outputs.detail }}
+          DB_HTTP: ${{ steps.check.outputs.http }}
+          DB_CHECKED_AT: ${{ steps.check.outputs.checked_at }}
+          DB_DURATION: ${{ steps.check.outputs.duration }}
+          DB_SIMULATED: ${{ steps.check.outputs.simulated }}
+        run: python3 scripts/db-health-mail.py
