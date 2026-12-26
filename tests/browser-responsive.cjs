@@ -11,6 +11,18 @@ const service = { id: serviceId, _id: serviceId, title: "Software Development", 
 const admin = { name: "QA Admin", email: "qa@example.com" };
 const slugs = ["software-engineering", "web-development", "mobile-app-development", "cloud-services", "cybersecurity", "ai-automation"];
 
+// Poll page.title() on the Node side. Playwright's text selector excludes head
+// content and its waitForFunction polling may require unsafe-eval.
+async function waitForTitle(page, expected, exact = true) {
+  const until = Date.now() + 10000;
+  let actual;
+  do {
+    actual = await page.title();
+    if (exact ? actual === expected : actual.includes(expected)) return;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  } while (Date.now() < until);
+  assert.fail("Page title mismatch: " + actual + " (expected " + expected + ")");
+}
 async function checkViewport(browser, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: "reduce", hasTouch: width <= 1024 });
   await context.addInitScript(()=>localStorage.setItem("aksh.analytics-consent.v1",JSON.stringify({choice:"declined",expires:Date.now()+86400000})));
@@ -72,7 +84,7 @@ async function checkViewport(browser, width, height) {
   try {
     await check("/");
     await page.locator(".ph-hero-media img").evaluate(img => img.decode());
-    await page.locator("title").filter({hasText:"Software Development & IT Consulting in India | AKSH Systems"}).waitFor({state:"attached"});
+    await waitForTitle(page, "Software Development & IT Consulting in India | AKSH Systems");
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/");
     assert.equal(await page.locator(".ph-motion-entered").count(), 0);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
@@ -186,7 +198,7 @@ async function checkViewport(browser, width, height) {
     await page.getByRole("button", { name: "Clear search" }).click();
     await page.getByRole("link", { name: /Test engineering article/ }).click();
     await page.getByText("Mock article content.").waitFor();
-    await page.locator("title").filter({hasText:"Test engineering article"}).waitFor({state:"attached"});
+    await waitForTitle(page, "Test engineering article", false);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/blogs/"+postId);
     await overflow(width + " article detail");
     await goto("/careers");
