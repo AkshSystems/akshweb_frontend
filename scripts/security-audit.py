@@ -11,7 +11,8 @@ from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
 from pathlib import Path
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler, HTTPSHandler
 from zoneinfo import ZoneInfo
 
 HOST = "akshsystems.com"
@@ -26,16 +27,23 @@ def check(rows, label, passed, severity="MEDIUM", detail=""):
                  "severity": "INFO" if passed else severity, "detail": detail})
 
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def request(host, path, secure=True):
-    conn = (http.client.HTTPSConnection(host, timeout=12, context=ssl.create_default_context())
-            if secure else http.client.HTTPConnection(host, timeout=12))
+    # No redirect following: an unexpected redirect cannot expand the target scope.
+    opener = build_opener(NoRedirect, HTTPSHandler(context=ssl.create_default_context()))
+    req = Request(("https://" if secure else "http://") + host + path,
+                  headers={"User-Agent": "AKSH-Security-Audit/1.0",
+                           "Accept": "text/html, application/json"})
     try:
-        conn.request("GET", path, headers={"User-Agent": "AKSH-Security-Audit/1.0",
-                                          "Accept": "text/html, application/json"})
-        response = conn.getresponse()
-        return response.status, {k.lower(): v for k, v in response.getheaders()}, response.read(65536)
-    finally:
-        conn.close()
+        response = opener.open(req, timeout=12)
+    except HTTPError as error:
+        response = error
+    with response:
+        return response.status, {k.lower(): v for k, v in response.headers.items()}, response.read(65536)
 
 
 def production():
@@ -54,6 +62,7 @@ def production():
         if path != "/api/health":
             csp = headers.get("content-security-policy", "")
             check(rows, path + " CSP present", bool(csp))
+            check(rows, path + " CSP script restrictions declared", bool(re.search(r"(?:^|;)\s*(?:script-src|default-src)\s+", csp, re.I)), "MEDIUM", "Review script-src/default-src policy; test compatibility before enforcing")
             check(rows, path + " framing protection", headers.get("x-frame-options", "").upper() in ("DENY", "SAMEORIGIN") or "frame-ancestors" in csp)
             check(rows, path + " permissions policy", bool(headers.get("permissions-policy")), "LOW")
         else:
