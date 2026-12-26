@@ -10,6 +10,8 @@ on:
     paths:
       - '.github/workflows/db-keepalive.yml'
 
+# GitHub sends native completion notifications to the triggering account.
+# Email routing and success/failure preferences are account settings, not YAML.
 permissions: {}
 
 concurrency:
@@ -22,12 +24,51 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Query the existing readiness endpoint
+      - name: Check database reachability and report status
         shell: bash
         run: |
           set -euo pipefail
-          response="$(curl --proto '=https' --fail --silent --show-error \
-            --connect-timeout 10 --max-time 25 --retry 2 --retry-delay 5 \
-            --retry-max-time 90 'https://akshsystems.com/api/ready')"
-          jq -e '.status == "ok" and .database == "reachable"' <<< "$response" >/dev/null
-          echo 'Supabase database is reachable.'
+          endpoint='https://akshsystems.com/api/ready'
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          started="$(date +%s)"
+          result='FAIL'
+          database='Not verified'
+          detail='Unexpected readiness response'
+          http='000'
+          if http="$(curl --proto '=https' --silent --show-error \
+              --connect-timeout 10 --max-time 25 --retry 2 --retry-delay 5 \
+              --retry-max-time 90 --output "$response" --write-out '%{http_code}' "$endpoint")"; then
+            if [[ "$http" == '200' ]] && jq -e '.status == "ok" and .database == "reachable"' "$response" >/dev/null 2>&1; then
+              result='PASS'
+              database='Reachable'
+              detail='Read-only database query succeeded'
+            elif [[ "$http" == '503' ]] && jq -e '.database == "unavailable"' "$response" >/dev/null 2>&1; then
+              database='Unreachable'
+              detail='Production API reported database unavailable'
+            else
+              detail='Readiness endpoint returned HTTP '"$http"' or an invalid status'
+            fi
+          else
+            curl_exit=$?
+            detail="Readiness request failed (curl exit $curl_exit)"
+          fi
+
+          {
+            printf '## Supabase database health: %s\n\n' "$result"
+            printf '| Check | Result |\n| --- | --- |\n'
+            printf '| Database | %s |\n' "$database"
+            printf '| Details | %s |\n' "$detail"
+            printf '| HTTP status | %s |\n' "$http"
+            printf '| Checked at (IST) | %s |\n' "$(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M:%S %Z')"
+            printf '| Duration | %s seconds |\n' "$(( $(date +%s) - started ))"
+            printf '| Trigger | %s |\n' "$GITHUB_EVENT_NAME"
+            printf '\nEndpoint: %s\n' "$endpoint"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$result" == 'PASS' ]]; then
+            echo "::notice title=Database reachable::$detail"
+          else
+            echo "::error title=Database health check failed::$database - $detail"
+            exit 1
+          fi
