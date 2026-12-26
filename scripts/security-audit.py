@@ -10,6 +10,7 @@ from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler, HTTPSHandler
@@ -43,12 +44,22 @@ def request(host, path, secure=True):
     except HTTPError as error:
         response = error
     with response:
-        return response.status, {k.lower(): v for k, v in response.headers.items()}, response.read(65536)
+        return response.status, {k.lower(): v for k, v in response.headers.items()}, response.read(524288)
+
+
+class FormMethods(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.methods = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "form":
+            self.methods.append(dict(attrs).get("method", "get").lower())
 
 
 def production():
     rows = []
-    for path in ("/", "/services", "/contact", "/api/health"):
+    for path in ("/", "/about", "/services", "/contact", "/admin", "/api/health"):
         try:
             status, headers, content = request(HOST, path)
         except (OSError, http.client.HTTPException) as error:
@@ -63,6 +74,18 @@ def production():
             csp = headers.get("content-security-policy", "")
             check(rows, path + " CSP present", bool(csp))
             check(rows, path + " CSP script restrictions declared", bool(re.search(r"(?:^|;)\s*(?:script-src|default-src)\s+", csp, re.I)), "MEDIUM", "Review script-src/default-src policy; test compatibility before enforcing")
+            directives = {parts[0]: parts[1:] for part in csp.split(";") if (parts := part.split())}
+            scripts = directives.get("script-src", directives.get("default-src", []))
+            check(rows, path + " strict script sources", bool(scripts) and not any(v in scripts for v in ("'unsafe-inline'", "'unsafe-eval'", "*", "http:", "https:")), "MEDIUM")
+            check(rows, path + " enforced policy (no report-only header)", not headers.get("content-security-policy-report-only"), "LOW")
+            if path == "/admin":
+                check(rows, path + " private cache prevention", "no-store" in headers.get("cache-control", "").lower())
+            else:
+                check(rows, path + " public CORS restricted", headers.get("access-control-allow-origin", "") != "*", "LOW")
+            if path in ("/", "/contact"):
+                form_parser = FormMethods()
+                form_parser.feed(content.decode("utf-8", errors="replace"))
+                check(rows, path + " native forms use POST", bool(form_parser.methods) and all(m == "post" for m in form_parser.methods), "MEDIUM")
             check(rows, path + " framing protection", headers.get("x-frame-options", "").upper() in ("DENY", "SAMEORIGIN") or "frame-ancestors" in csp)
             check(rows, path + " permissions policy", bool(headers.get("permissions-policy")), "LOW")
         else:
@@ -90,6 +113,8 @@ def safe_text(value):
 def aggregate(deep):
     try:
         rows = read_json("production.json")
+        for row in rows:
+            row["check"] = "Production: " + row["check"]
     except (OSError, ValueError):
         rows = [{"check": "Production checks", "status": "ERROR", "severity": "INFO", "detail": "No valid result"}]
     if deep:

@@ -33,7 +33,7 @@ function ApplicationForm({job}){
   }
   return <section className="ph-application" id="apply"><h2>Apply for this role</h2><p>Share your contact details and a link to your résumé.</p>
     {status&&<p role={status.ok?"status":"alert"} className={status.ok?"ph-status ph-success":"ph-status ph-error"}>{status.text}</p>}
-    <form onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
+    <form method="post" onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={update}/></label>
       <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={update}/></label>
       <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={update}/></label>

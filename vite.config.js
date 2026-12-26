@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { SITE_CSP, PUBLIC_ORIGIN, PRIVATE_CACHE, isAdminPath } from "./backend/src/utils/siteHeaders.js";
 import { STATIC_PATHS, dynamicRoute, normalizePath } from "./src/seo/metadata.js";
 
 export default defineConfig(({ mode }) => {
@@ -11,6 +12,9 @@ export default defineConfig(({ mode }) => {
         server.middlewares.use((req,_res,next)=>{
           const url=new URL(req.url,"http://localhost");
           const path=normalizePath(url.pathname);
+          _res.setHeader("Content-Security-Policy", SITE_CSP);
+          if(!path.startsWith("/api/")) _res.setHeader("Access-Control-Allow-Origin",PUBLIC_ORIGIN);
+          if(isAdminPath(path)) _res.setHeader("Cache-Control",PRIVATE_CACHE);
           if(path!=="/"&&STATIC_PATHS.includes(path))req.url=path+".html"+url.search;
           else if(dynamicRoute(path))req.url="/app-shell.html";
           else if(path==="/admin")req.url="/admin.html";

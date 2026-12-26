@@ -76,7 +76,7 @@ export default function ContactPage() {
               </p>
             )}
 
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <form method="post" className="contact-form" onSubmit={handleSubmit}>
               <label className="contact-field">
                 <span>Name</span>
                 <input

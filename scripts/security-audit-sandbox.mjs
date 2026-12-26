@@ -4,7 +4,7 @@ const rows = [];
 async function probe(check, path, options, expected) {
   try {
     const r = await fetch(base + path, { ...options, redirect: 'manual', signal: AbortSignal.timeout(12000) });
-    rows.push({check, pass: expected(r), detail: 'HTTP ' + r.status});
+    rows.push({check, pass: await expected(r), detail: 'HTTP ' + r.status});
   } catch (error) {
     rows.push({check, pass: false, detail: error.name});
   }
@@ -19,4 +19,26 @@ await probe('Untrusted origin not granted CORS', '/api/health', {headers:{Origin
 await probe('Trusted origin granted CORS', '/api/health', {headers:{Origin:'https://akshsystems.com'}}, r => r.headers.get('access-control-allow-origin') === 'https://akshsystems.com');
 await probe('API cache prevention', '/api/health', {}, r => /no-store/i.test(r.headers.get('cache-control') || ''));
 await probe('API framework disclosure disabled', '/api/health', {}, r => !r.headers.has('x-powered-by'));
+const strictPolicy = r => {
+  const csp = r.headers.get('content-security-policy') || '';
+  const directives = Object.fromEntries(csp.split(';').map(v => v.trim().split(/\s+/)).filter(v=>v[0]).map(([k,...values])=>[k,values]));
+  return r.status === 200 && directives['default-src']?.includes("'self'") &&
+    directives['script-src']?.includes("'self'") &&
+    !directives['script-src'].some(v => ["'unsafe-inline'", "'unsafe-eval'", "*", "https:", "http:"].includes(v)) &&
+    directives['script-src-attr']?.includes("'none'") &&
+    !r.headers.has('content-security-policy-report-only');
+};
+for(const path of ['/', '/about', '/contact', '/services', '/admin']) {
+  await probe('Enforced CSP ' + path, path, {}, strictPolicy);
+}
+await probe('Public HTML CORS restricted', '/about', {headers:{Origin:'https://untrusted.invalid'}}, r => r.headers.get('access-control-allow-origin') === 'https://akshsystems.com' && !r.headers.has('access-control-allow-credentials'));
+await probe('Admin shell cache prevention', '/admin', {}, r => /no-store/i.test(r.headers.get('cache-control') || ''));
+await probe('Admin direct HTML cache prevention', '/admin.html', {}, r => /no-store/i.test(r.headers.get('cache-control') || ''));
+for(const path of ['/', '/contact']) {
+  await probe('POST-only native form fallback ' + path, path, {}, async r => {
+    const html = await r.text();
+    const forms = html.match(/<form\b[^>]*>/gi) || [];
+    return r.status===200 && forms.length>0 && forms.every(tag=>/\bmethod=["']post["']/i.test(tag));
+  });
+}
 console.log(JSON.stringify(rows));

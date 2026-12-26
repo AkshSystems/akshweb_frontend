@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      AUDIT_DIR: ${{ runner.temp }}/aksh-audit-report
+      AUDIT_DIR: /tmp/aksh-audit-report
       DEEP: ${{ github.event_name != 'schedule' || github.event.schedule == '35 3 * * 1' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
