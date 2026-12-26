@@ -72,7 +72,7 @@ async function checkViewport(browser, width, height) {
   try {
     await check("/");
     await page.locator(".ph-hero-media img").evaluate(img => img.decode());
-    await page.waitForFunction(()=>document.title === "Software Development & IT Consulting in India | AKSH Systems");
+    await page.locator("title").filter({hasText:"Software Development & IT Consulting in India | AKSH Systems"}).waitFor({state:"attached"});
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/");
     assert.equal(await page.locator(".ph-motion-entered").count(), 0);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), "auto");
@@ -178,7 +178,7 @@ async function checkViewport(browser, width, height) {
     await page.getByLabel("Search articles").fill("Nodemailer");
     await page.getByRole("link",{name:/Reliable contact form email/}).click();
     await page.getByRole("heading",{name:"Reliable contact form email with Node.js and Nodemailer",exact:true}).waitFor();
-    await page.waitForFunction(()=>document.querySelector('link[rel="canonical"]')?.href==="https://akshsystems.com/blogs/guides/reliable-contact-form-email-nodejs-nodemailer");
+    await page.locator('link[rel="canonical"][href="https://akshsystems.com/blogs/guides/reliable-contact-form-email-nodejs-nodemailer"]').waitFor({state:"attached"});
     await overflow(width+" editorial article");
     await check("/blogs",page.getByText("Test engineering article",{exact:true}));
     await page.getByLabel("Search articles").fill("nothing");
@@ -186,7 +186,7 @@ async function checkViewport(browser, width, height) {
     await page.getByRole("button", { name: "Clear search" }).click();
     await page.getByRole("link", { name: /Test engineering article/ }).click();
     await page.getByText("Mock article content.").waitFor();
-    await page.waitForFunction(()=>document.title.includes("Test engineering article"));
+    await page.locator("title").filter({hasText:"Test engineering article"}).waitFor({state:"attached"});
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://akshsystems.com/blogs/"+postId);
     await overflow(width + " article detail");
     await goto("/careers");
@@ -229,6 +229,7 @@ async function checkScrollMotion(browser) {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", err => errors.push(err.message));
+      page.on("console", message => { if (message.type() === "error" && /violates.*Content Security Policy|violated.*Content Security Policy/i.test(message.text())) errors.push(message.text()); });
       await page.goto(base + "/");
       await page.locator('.ph-main[data-ph-motion="enabled"]').waitFor();
       await page.locator(".ph-hero-media img").evaluate(img=>img.decode());
@@ -246,11 +247,11 @@ async function checkScrollMotion(browser) {
       assert.ok(initial.top >= height,"Test card should start below fold");
       assert.equal(await card.evaluate(el=>el.classList.contains("ph-motion-entered")),false);
       await card.evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-180,behavior:"instant"}));
-      await page.waitForFunction(()=>document.querySelector(".ph-service-card:last-child")?.classList.contains("ph-motion-entered"));
+      await page.locator(".ph-service-card:last-child.ph-motion-entered").waitFor({state:"attached"});
       assert.equal(await card.evaluate(el=>getComputedStyle(el).animationName),"ph-scroll-enter");
       // Motion can be turned off in place; geometry and content remain unchanged.
       await page.emulateMedia({reducedMotion:"reduce"});
-      await page.waitForFunction(()=>!document.querySelector(".ph-main").hasAttribute("data-ph-motion"));
+      await page.locator(".ph-main:not([data-ph-motion])").waitFor({state:"attached"});
       assert.equal(await page.locator(".ph-motion-entered").count(),0);
       assert.equal(await card.evaluate(el=>getComputedStyle(el).opacity),"1");
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),initial.documentHeight);
@@ -262,7 +263,7 @@ async function checkScrollMotion(browser) {
       await page.locator('.ph-main[data-ph-motion-route="/services/ai-automation"]').waitFor();
       const faqHeading = page.getByRole("heading",{name:"Frequently asked questions"});
       await faqHeading.evaluate(el=>window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top-180,behavior:"instant"}));
-      await page.waitForFunction(()=>document.querySelector("#svc-faq")?.classList.contains("ph-motion-entered"));
+      await page.locator("#svc-faq.ph-motion-entered").waitFor({state:"attached"});
       assert.deepEqual(errors,[]);
       console.log("PASS: Premium Hybrid motion "+width+"×"+height+" (unchanged hero, scroll reveal, reduced motion, no overflow, service link)");
     } finally { await context.close(); }
