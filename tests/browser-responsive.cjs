@@ -45,6 +45,7 @@ async function checkViewport(browser, width, height) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on("pageerror", e => errors.push(e.message));
+  page.on("console", message => { if (message.type() === "error" && /violates the following Content Security Policy|violates.*Content Security Policy|violated the following Content Security Policy/i.test(message.text())) errors.push(message.text()); });
   const goto = async path => {
     const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
     assert.equal(response.status(), 200, path);
@@ -107,6 +108,7 @@ async function checkViewport(browser, width, height) {
     await overflow(width + " contact");
     await page.getByRole("button", { name: "Send message" }).click();
     assert.equal(contacts.length, 0);
+    assert.equal(await page.locator("form.contact-form").getAttribute("method"), "post");
     await page.getByLabel("Name", { exact: true }).fill("QA Customer");
     await page.getByLabel("Email", { exact: true }).fill("qa@example.com");
     await page.getByLabel("Message", { exact: true }).fill("Mock enquiry only.");
