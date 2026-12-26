@@ -1,0 +1,116 @@
+name: AKSH Security Auditor
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/security-audit.yml'
+      - 'scripts/security-audit.py'
+      - 'scripts/security-audit-sandbox.mjs'
+  schedule:
+    - cron: '35 3 * * 0,2-6'
+    - cron: '35 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-auditor-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      AUDIT_DIR: ${{ runner.temp }}/aksh-audit-report
+      DEEP: ${{ github.event_name != 'schedule' || github.event.schedule == '35 3 * * 1' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read-only production checks
+        timeout-minutes: 3
+        run: python3 scripts/security-audit.py production
+      - name: Build and check isolated application
+        if: always() && env.DEEP == 'true'
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          mkdir -p "$AUDIT_DIR"
+          docker build -t aksh-audit-app .
+          docker network create --internal aksh-audit-net
+          docker run -d --name aksh-audit-app --network aksh-audit-net \
+            -e SUPABASE_URL=http://127.0.0.1:1 \
+            -e SUPABASE_SECRET_KEY=fixture-only \
+            -e JWT_SECRET=fixture-only-isolated-not-production \
+            -e SECURITY_DB_ENABLED=false \
+            -e CLIENT_ORIGIN=https://akshsystems.com \
+            aksh-audit-app
+          for i in {1..30}; do
+            if docker exec aksh-audit-app node -e "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"; then break; fi
+            sleep 1
+          done
+          docker exec -i aksh-audit-app node --input-type=module < scripts/security-audit-sandbox.mjs > "$AUDIT_DIR/isolated.json"
+      - name: OWASP ZAP baseline inside sandbox
+        if: always() && env.DEEP == 'true'
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          docker inspect -f '{{.State.Running}}' aksh-audit-app | grep -qx true
+          docker pull ghcr.io/zaproxy/zaproxy:stable
+          zap_dir="$(mktemp -d)"
+          chmod 777 "$zap_dir"
+          rc=0
+          docker run --rm --name aksh-audit-zap --network aksh-audit-net \
+            -v "$zap_dir:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://aksh-audit-app:3001 -m 1 -T 3 -J zap.json > "$RUNNER_TEMP/zap-output.log" 2>&1 || rc=$?
+          printf '%s' "$rc" > "$AUDIT_DIR/zap-exit.txt"
+          if test -s "$zap_dir/zap.json"; then cp "$zap_dir/zap.json" "$AUDIT_DIR/zap.json"; fi
+          rm -rf "$zap_dir"
+          if [ "$rc" -gt 2 ]; then echo "ZAP execution did not complete"; exit 1; fi
+      - name: Start local AI reviewer
+        if: always() && env.DEEP == 'true'
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          docker run -d --name aksh-audit-ai -p 127.0.0.1:11434:11434 ollama/ollama:0.6.8
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:11434/api/tags > /dev/null; then break; fi
+            sleep 1
+          done
+          docker exec aksh-audit-ai ollama pull qwen2.5:0.5b-instruct
+      - name: Generate branded report and workflow summary
+        if: always()
+        timeout-minutes: 3
+        run: |
+          if [ "$DEEP" = true ]; then python3 scripts/security-audit.py report --deep
+          else python3 scripts/security-audit.py report; fi
+      - name: Upload sanitized report preview
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: aksh-security-report
+          path: |
+            ${{ env.AUDIT_DIR }}/report.html
+            ${{ env.AUDIT_DIR }}/report.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Send branded report through Titan SMTP
+        # Never disclose SMTP secrets to PRs or non-main manual runs.
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        timeout-minutes: 2
+        env:
+          TITAN_SMTP_USER: ${{ secrets.TITAN_SMTP_USER }}
+          TITAN_SMTP_PASSWORD: ${{ secrets.TITAN_SMTP_PASSWORD }}
+        run: python3 scripts/security-audit.py mail
+      - name: Cleanup sandbox
+        if: always()
+        run: |
+          docker rm -f aksh-audit-zap aksh-audit-app aksh-audit-ai 2>/dev/null || true
+          docker network rm aksh-audit-net 2>/dev/null || true
+      - name: Flag high-risk findings or incomplete checks
+        if: always()
+        run: python3 scripts/security-audit.py gate
