@@ -21,7 +21,7 @@ export function createApp({ serveStatic = false } = {}) {
     origin: config.clientOrigin,
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "X-Aksh-Request"],
+    allowedHeaders: ["Content-Type", "X-Aksh-Request", "X-CSRF-Token"],
     optionsSuccessStatus: 200,
   }));
   app.use(express.json({ limit: "1mb" }));

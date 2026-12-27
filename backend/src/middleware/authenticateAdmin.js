@@ -1,6 +1,7 @@
 import { supabase } from "../db/supabase.js";
 import { verifyAdminToken } from "../utils/token.js";
 import { cookieToken,safeMethod,verifyRequest } from "../utils/security.js";
+import { verifyCsrf } from "../utils/csrf.js";
 import { checkSession,recordSecurity } from "../utils/securityStore.js";
 
 export async function authenticateAdmin(req,res,next){
@@ -11,6 +12,7 @@ export async function authenticateAdmin(req,res,next){
   try{payload=verifyAdminToken(token);}catch{return res.status(401).json({error:"Invalid or expired session"});}
   if(!safeMethod(req.method)){
     let permitted=false;verifyRequest(req,res,()=>{permitted=true;});if(!permitted)return;
+    permitted=false;verifyCsrf(req,res,()=>{permitted=true;});if(!permitted)return;
   }
   if(!await checkSession(payload.jti,payload.sub))return res.status(401).json({error:"Invalid or expired session"});
   const {data:admin,error}=await supabase.from("admins").select("id, email, name").eq("id",payload.sub).maybeSingle();

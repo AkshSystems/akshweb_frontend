@@ -1,3 +1,4 @@
+import { csrfHeaders } from "./helpers/csrf.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -19,7 +20,7 @@ test("Vercel function handles direct and rewritten API routes without hitting re
   }
   for (const path of ["/api/contacts", "/api/index?__aksh_route=contacts"]) {
     assert.equal((await fetch(base + path)).status, 401);
-    const invalid = await fetch(base + path, {method: "POST", headers: {"content-type":"application/json","X-Aksh-Request":"1"}, body: "{}"});
+    const invalid = await fetch(base + path, {method: "POST", headers: {"content-type":"application/json",...(await csrfHeaders(base+"/api"))}, body: "{}"});
     assert.equal(invalid.status, 422);
   }
   // Public writes reject browser requests missing our custom header or from a foreign origin.
@@ -28,6 +29,16 @@ test("Vercel function handles direct and rewritten API routes without hitting re
       assert.equal((await fetch(base+"/api/"+route,{method:"POST",headers,body:"{}"})).status,403);
     }
   }
+  const valid = await csrfHeaders(base+"/api");
+  const other = await csrfHeaders(base+"/api");
+  const send = (headers) => fetch(base+"/api/contacts", {method:"POST",headers:{"Content-Type":"application/json",...headers},body:"{}"});
+  assert.equal((await send({"X-Aksh-Request":"1"})).status,403);
+  assert.equal((await send({...valid,Cookie:other.Cookie})).status,403);
+  assert.equal((await send({...valid,Cookie:valid.Cookie+"; "+valid.Cookie})).status,403);
+  assert.equal((await send({...valid,"X-CSRF-Token":other["X-CSRF-Token"]})).status,403);
+  assert.equal((await send({...valid,Cookie:valid.Cookie+"; aksh_admin_session=changed"})).status,403);
+  assert.equal((await send(valid)).status,422);
+  assert.equal((await fetch(base+"/api/csrf",{headers:{"X-Aksh-Request":"1","Origin":"https://foreign.invalid"}})).status,403);
   assert.equal((await fetch(base + "/api/not-found")).status, 404);
 });
 
@@ -58,7 +69,7 @@ test("UUID job applications reach Supabase and invalid legacy IDs are rejected",
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api/`;
   const payload = { jobId, name: "Test applicant", email: "test@example.com", resumeUrl: "https://example.com/resume" };
-  const post = (path, data) => originalFetch(base + path, { method: "POST", headers: { "content-type": "application/json", "X-Aksh-Request":"1" }, body: JSON.stringify(data) });
+  const post = async (path, data) => originalFetch(base + path, { method: "POST", headers: { "content-type": "application/json", ...(await csrfHeaders(base, originalFetch)) }, body: JSON.stringify(data) });
   assert.equal((await post("applications", {...payload, jobId: "507f1f77bcf86cd799439011"})).status, 422);
   assert.equal(calls.length, 0);
   const valid = await post("applications", payload);

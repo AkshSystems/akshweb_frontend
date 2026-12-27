@@ -1,3 +1,4 @@
+import { csrfHeaders } from "./helpers/csrf.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -67,7 +68,7 @@ test("admin login requires request origin protection; cookie session, draft filt
   const server=createServer(createApp());await new Promise(r=>server.listen(0,"127.0.0.1",r));t.after(()=>new Promise(r=>server.close(r)));
   const base="http://127.0.0.1:"+server.address().port+"/api";
   const payload={email:admin.email,password:"fixture-password"};
-  const post=(path,body,headers={})=>original(base+path,{method:"POST",headers:{"Content-Type":"application/json","X-Aksh-Request":"1",...headers},body:JSON.stringify(body)});
+  const post=async(path,body,headers={})=>original(base+path,{method:"POST",headers:{"Content-Type":"application/json",...headers,...(await csrfHeaders(base,original,headers.Cookie))},body:JSON.stringify(body)});
   assert.equal((await post("/auth/login",payload,{Origin:"https://evil.example"})).status,403);
   assert.equal((await original(base+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})).status,403);
   const bad=await post("/auth/login",{...payload,password:"private"});

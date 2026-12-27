@@ -4,6 +4,7 @@ import * as authController from "../controllers/authController.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
 import { verifyRequest } from "../utils/security.js";
+import { verifyCsrf } from "../utils/csrf.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
 const router = Router();
@@ -19,7 +20,7 @@ const loginRules = [
   validateRequest,
 ];
 
-router.post("/login", verifyRequest, loginRules, asyncHandler(authController.login));
+router.post("/login", verifyRequest, verifyCsrf, loginRules, asyncHandler(authController.login));
 router.post("/logout", asyncHandler(authenticateAdmin), asyncHandler(authController.logout));
 router.get(
   "/me",
