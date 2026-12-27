@@ -19,8 +19,14 @@ test("Vercel function handles direct and rewritten API routes without hitting re
   }
   for (const path of ["/api/contacts", "/api/index?__aksh_route=contacts"]) {
     assert.equal((await fetch(base + path)).status, 401);
-    const invalid = await fetch(base + path, {method: "POST", headers: {"content-type":"application/json"}, body: "{}"});
+    const invalid = await fetch(base + path, {method: "POST", headers: {"content-type":"application/json","X-Aksh-Request":"1"}, body: "{}"});
     assert.equal(invalid.status, 422);
+  }
+  // Public writes reject browser requests missing our custom header or from a foreign origin.
+  for(const route of ["contacts","applications"]){
+    for(const headers of [{"Content-Type":"application/json"},{"Content-Type":"application/json","X-Aksh-Request":"1","Origin":"https://foreign.invalid"},{"Content-Type":"application/json","X-Aksh-Request":"1","Sec-Fetch-Site":"same-site"}]){
+      assert.equal((await fetch(base+"/api/"+route,{method:"POST",headers,body:"{}"})).status,403);
+    }
   }
   assert.equal((await fetch(base + "/api/not-found")).status, 404);
 });
@@ -52,7 +58,7 @@ test("UUID job applications reach Supabase and invalid legacy IDs are rejected",
   t.after(() => new Promise(resolve => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api/`;
   const payload = { jobId, name: "Test applicant", email: "test@example.com", resumeUrl: "https://example.com/resume" };
-  const post = (path, data) => originalFetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+  const post = (path, data) => originalFetch(base + path, { method: "POST", headers: { "content-type": "application/json", "X-Aksh-Request":"1" }, body: JSON.stringify(data) });
   assert.equal((await post("applications", {...payload, jobId: "507f1f77bcf86cd799439011"})).status, 422);
   assert.equal(calls.length, 0);
   const valid = await post("applications", payload);

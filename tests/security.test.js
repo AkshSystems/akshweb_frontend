@@ -90,3 +90,19 @@ test("admin login requires request origin protection; cookie session, draft filt
   assert.equal((await post("/auth/logout",{}, {Cookie:session,Origin:"https://evil.example"})).status,403);
   const out=await post("/auth/logout",{}, {Cookie:session});assert.equal(out.status,204);assert.match(out.headers.get("set-cookie"),/Expires=Thu, 01 Jan 1970/);
 });
+
+
+test("enabling MFA invalidates legacy password-only sessions and preserves verified sessions",async()=>{
+  const {config}=await import("../backend/src/config.js");
+  const {signAdminToken,verifyAdminToken}=await import("../backend/src/utils/token.js");
+  const previous=config.security.totpSecrets;
+  try {
+    config.security.totpSecrets="";
+    const passwordOnly=signAdminToken("fixture-admin","fixture-session");
+    assert.equal(verifyAdminToken(passwordOnly).mfa,false);
+    config.security.totpSecrets='{"qa@example.com":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"}';
+    assert.throws(()=>verifyAdminToken(passwordOnly),/MFA required/);
+    const verified=signAdminToken("fixture-admin","fixture-mfa-session",true);
+    assert.equal(verifyAdminToken(verified).mfa,true);
+  } finally {config.security.totpSecrets=previous;}
+});

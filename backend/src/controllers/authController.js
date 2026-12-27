@@ -28,7 +28,7 @@ export async function login(req,res){
   }
   const sid=newSessionId();
   await createSession(sid,admin.id,new Date(Date.now()+SESSION_SECONDS*1000).toISOString());
-  const token=signAdminToken(admin.id,sid);
+  const token=signAdminToken(admin.id,sid,Boolean(config.security.totpSecrets));
   await recordSecurity("login_success",admin.id);
   res.cookie(SESSION_COOKIE,token,cookieOptions(secure()));
   res.status(200).json({expiresIn:SESSION_SECONDS,admin:{id:admin.id,_id:admin.id,email:admin.email,name:admin.name}});
