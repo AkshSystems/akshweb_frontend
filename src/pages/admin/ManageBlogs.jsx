@@ -295,7 +295,7 @@ export default function ManageBlogs() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={!!modal} onClose={() => setModal(null)} fullWidth maxWidth="md">
-        <form onSubmit={handleSubmit}>
+        <form method="post" onSubmit={handleSubmit}>
           <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
             {modal === "add" ? "New Blog Post" : "Edit Blog Post"}
           </DialogTitle>

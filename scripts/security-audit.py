@@ -6,12 +6,16 @@ import os
 import re
 import smtplib
 import ssl
+import socket
+import subprocess
+import time
 from datetime import datetime
 from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
+from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler, HTTPSHandler
 from zoneinfo import ZoneInfo
 
@@ -43,12 +47,72 @@ def request(host, path, secure=True):
     except HTTPError as error:
         response = error
     with response:
-        return response.status, {k.lower(): v for k, v in response.headers.items()}, response.read(65536)
+        return response.status, {k.lower(): v for k, v in response.headers.items()}, response.read(524288)
+
+
+def network_error(error):
+    # Do not log raw exception strings, proxy URLs, or response bodies.
+    reason = error.reason if isinstance(error, URLError) else error
+    if isinstance(reason, ssl.SSLCertVerificationError):
+        return "TLS certificate verification failed"
+    if isinstance(reason, socket.gaierror):
+        return "DNS resolution failed"
+    if isinstance(reason, TimeoutError):
+        return "Connection timed out"
+    if isinstance(reason, OSError) and reason.errno is not None:
+        return f"{type(reason).__name__} errno={reason.errno}"
+    return type(reason).__name__
+
+
+def www_redirect():
+    """Verify the precise HTTPS www URL, with a bounded alternate transport.
+    Both clients verify certificates and neither follows redirects.
+    """
+    try:
+        status, headers, _ = request("www." + HOST, "/")
+        return status, headers, "urllib"
+    except (OSError, http.client.HTTPException) as first:
+        first_reason = network_error(first)
+    # Retry only a transport failure; an actual HTTP result is never replaced.
+    time.sleep(1)
+    try:
+        result = subprocess.run(
+            ["curl", "--silent", "--show-error", "--ipv4", "--proto", "=https",
+             "--connect-timeout", "5", "--max-time", "12",
+             "--user-agent", "AKSH-Security-Audit/1.0",
+             "--dump-header", "-", "--output", os.devnull,
+             "https://www." + HOST + "/"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise OSError(f"urllib: {first_reason}; curl: {type(error).__name__}") from None
+    if result.returncode:
+        raise OSError(f"urllib: {first_reason}; curl exit {result.returncode}") from None
+    # The final header block is the origin response, not a CONNECT proxy response.
+    blocks = re.split(r"\r?\n\r?\n", result.stdout.strip())
+    responses = [b for b in blocks if re.match(r"HTTP/\S+\s+\d{3}", b)]
+    if not responses:
+        raise OSError(f"urllib: {first_reason}; curl returned no HTTP response")
+    lines = responses[-1].splitlines()
+    status = int(lines[0].split()[1])
+    headers = dict((k.lower(), v.strip()) for line in lines[1:]
+                   if ":" in line for k, v in [line.split(":", 1)])
+    return status, headers, f"curl IPv4 after {first_reason}"
+
+
+class FormMethods(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.methods = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "form":
+            self.methods.append(dict(attrs).get("method", "get").lower())
 
 
 def production():
     rows = []
-    for path in ("/", "/services", "/contact", "/api/health"):
+    for path in ("/", "/about", "/services", "/contact", "/admin", "/api/health"):
         try:
             status, headers, content = request(HOST, path)
         except (OSError, http.client.HTTPException) as error:
@@ -63,19 +127,40 @@ def production():
             csp = headers.get("content-security-policy", "")
             check(rows, path + " CSP present", bool(csp))
             check(rows, path + " CSP script restrictions declared", bool(re.search(r"(?:^|;)\s*(?:script-src|default-src)\s+", csp, re.I)), "MEDIUM", "Review script-src/default-src policy; test compatibility before enforcing")
+            directives = {parts[0]: parts[1:] for part in csp.split(";") if (parts := part.split())}
+            scripts = directives.get("script-src", directives.get("default-src", []))
+            check(rows, path + " strict script sources", bool(scripts) and not any(v in scripts for v in ("'unsafe-inline'", "'unsafe-eval'", "*", "http:", "https:")), "MEDIUM")
+            check(rows, path + " enforced policy (no report-only header)", not headers.get("content-security-policy-report-only"), "LOW")
+            if path == "/admin":
+                check(rows, path + " private cache prevention", "no-store" in headers.get("cache-control", "").lower())
+            else:
+                check(rows, path + " public CORS restricted", headers.get("access-control-allow-origin", "") != "*", "LOW")
+            if path in ("/", "/contact"):
+                form_parser = FormMethods()
+                form_parser.feed(content.decode("utf-8", errors="replace"))
+                check(rows, path + " native forms use POST", bool(form_parser.methods) and all(m == "post" for m in form_parser.methods), "MEDIUM")
             check(rows, path + " framing protection", headers.get("x-frame-options", "").upper() in ("DENY", "SAMEORIGIN") or "frame-ancestors" in csp)
             check(rows, path + " permissions policy", bool(headers.get("permissions-policy")), "LOW")
         else:
             check(rows, path + " no-store", "no-store" in headers.get("cache-control", "").lower())
     for host, secure in ((HOST, False), ("www." + HOST, True)):
         try:
-            status, headers, _ = request(host, "/", secure)
+            if secure:
+                status, headers, transport = www_redirect()
+            else:
+                status, headers, _ = request(host, "/", secure)
+                transport = "urllib"
             target = headers.get("location", "")
-            check(rows, ("HTTPS www" if secure else "HTTP") + " canonical redirect",
-                  status in (301, 302, 307, 308) and target.rstrip("/") == "https://" + HOST,
-                  "MEDIUM", f"HTTP {status}")
+            label = ("HTTPS www" if secure else "HTTP") + " canonical redirect"
+            if status in (301, 302, 307, 308) and target.rstrip("/") == "https://" + HOST:
+                check(rows, label, True, detail=f"HTTP {status} ({transport})")
+            else:
+                rows.append({"check": label, "status": "ERROR", "severity": "INFO",
+                             "detail": f"Unexpected HTTP {status} or redirect destination ({transport})"})
         except (OSError, http.client.HTTPException) as error:
-            rows.append({"check": host + " redirect", "status": "ERROR", "severity": "INFO", "detail": type(error).__name__})
+            # The fallback exception is constructed exclusively from safe diagnostic categories.
+            detail = str(error) if secure and str(error).startswith("urllib: ") else network_error(error)
+            rows.append({"check": host + " redirect", "status": "ERROR", "severity": "INFO", "detail": detail})
     return rows
 
 
@@ -90,6 +175,8 @@ def safe_text(value):
 def aggregate(deep):
     try:
         rows = read_json("production.json")
+        for row in rows:
+            row["check"] = "Production: " + row["check"]
     except (OSError, ValueError):
         rows = [{"check": "Production checks", "status": "ERROR", "severity": "INFO", "detail": "No valid result"}]
     if deep:

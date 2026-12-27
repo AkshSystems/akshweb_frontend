@@ -241,7 +241,7 @@ function LoginScreen({ onLogin }) {
             <Typography variant="body2" sx={{ color: '#6B7280', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '0.1em' }}>Management Console</Typography>
           </Box>
           {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
-          <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+          <Box component="form" method="post" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <TextField 
               fullWidth label="Admin Email" type="email" required 
               variant="filled"

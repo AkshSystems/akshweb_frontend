@@ -216,7 +216,7 @@ export default function ViewContacts() {
 
       {/* Reply Dialog */}
       <Dialog open={!!replying} onClose={() => setReplying(null)} fullWidth maxWidth="md">
-        <form onSubmit={handleSendReply}>
+        <form method="post" onSubmit={handleSendReply}>
           <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
             Reply to {replying?.name}
           </DialogTitle>

@@ -28,7 +28,7 @@ function QuickEnquiry() {
     } catch (error) { setStatus({ok:false,text:contactErrorMessage(error)}); }
     finally {setSubmitting(false);challenge.reset();}
   }
-  return <form onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
+  return <form method="post" onSubmit={submit} className="ph-quick-form" aria-busy={submitting}>
     <h3>Tell us what you're working on.</h3>
     {status && <p role={status.ok?"status":"alert"} className={status.ok?"ph-status ph-success":"ph-status ph-error"}>{status.text}</p>}
     <label>Name<input name="name" required maxLength={120} autoComplete="name" value={form.name} onChange={e => setForm({...form,name:e.target.value})} placeholder="Your name"/></label>

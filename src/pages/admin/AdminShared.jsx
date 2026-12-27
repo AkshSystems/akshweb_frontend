@@ -9,7 +9,7 @@ export function AdminModal({ title, onClose, onSubmit, submitting, submitLabel =
           <h2 className="adm-modal__title" id="adm-modal-title">{title}</h2>
           <button className="adm-modal__close" onClick={onClose} aria-label="Close">✕</button>
         </div>
-        <form onSubmit={onSubmit}>
+        <form method="post" onSubmit={onSubmit}>
           <div className="adm-modal__body">{children}</div>
           <div className="adm-modal__footer">
             <button type="button" className="adm-btn adm-btn--ghost" onClick={onClose} disabled={submitting}>Cancel</button>
