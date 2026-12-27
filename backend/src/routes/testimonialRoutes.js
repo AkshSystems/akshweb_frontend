@@ -6,6 +6,8 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
+import { isTrustedImageUrl } from "../utils/trustedImage.js";
+
 const router = Router();
 
 const listQuery = [
@@ -33,7 +35,7 @@ const createRules = [
     .optional()
     .isInt({ min: 1, max: 5 })
     .withMessage("rating must be an integer from 1 to 5"),
-  body("avatarUrl").optional({ values: "falsy" }).trim().isLength({ max: 2000 }),
+  body(["avatarUrl", "avatar_url"]).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 2000 }).custom(isTrustedImageUrl).withMessage("Use a company or public Supabase Storage image URL"),
   body("featured").optional().isBoolean(),
   validateRequest,
 ];
@@ -55,7 +57,7 @@ const updateRules = [
     .optional({ nullable: true })
     .isInt({ min: 1, max: 5 })
     .withMessage("rating must be an integer from 1 to 5"),
-  body("avatarUrl").optional({ values: "falsy" }).trim().isLength({ max: 2000 }),
+  body(["avatarUrl", "avatar_url"]).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 2000 }).custom(isTrustedImageUrl).withMessage("Use a company or public Supabase Storage image URL"),
   body("featured").optional().isBoolean(),
   validateRequest,
 ];

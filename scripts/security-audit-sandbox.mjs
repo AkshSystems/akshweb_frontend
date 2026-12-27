@@ -14,7 +14,17 @@ await probe('Health', '/api/health', {}, r => r.status === 200);
 await probe('Anonymous contact records denied', '/api/contacts', {}, denied);
 await probe('Anonymous admin identity denied', '/api/auth/me', {}, denied);
 await probe('Anonymous logout denied', '/api/auth/logout', {method:'POST'}, denied);
-await probe('Invalid contact rejected', '/api/contacts', {method:'POST', headers:{'Content-Type':'application/json','X-Aksh-Request':'1'}, body:'{}'}, r => [400, 422].includes(r.status));
+let csrfHeaders = {};
+await probe('Signed CSRF token issued with private cookie', '/api/csrf', {headers:{'X-Aksh-Request':'1'}}, async r => {
+  const cookie = r.headers.get('set-cookie') || '', {token} = await r.json();
+  csrfHeaders = {'X-Aksh-Request':'1','X-CSRF-Token':token,'Cookie':cookie.split(';')[0]};
+  return r.status===200 && /^[a-f0-9]{64}$/.test(token) && /HttpOnly/i.test(cookie) &&
+    /SameSite=Strict/i.test(cookie) && /Secure/i.test(cookie) && /__Host-aksh_csrf=/.test(cookie) && /no-store/i.test(r.headers.get('cache-control'));
+});
+await probe('Cross-origin CSRF token denied','/api/csrf',{headers:{'X-Aksh-Request':'1','Origin':'https://untrusted.invalid'}},r=>r.status===403);
+await probe('Missing CSRF token denied', '/api/contacts', {method:'POST',headers:{'Content-Type':'application/json','X-Aksh-Request':'1'},body:'{}'},r=>r.status===403);
+await probe('Invalid contact rejected', '/api/contacts', {method:'POST', headers:{'Content-Type':'application/json',...csrfHeaders}, body:'{}'}, r => [400, 422].includes(r.status));
+await probe('Token without bound cookie denied','/api/contacts',{method:'POST',headers:{'Content-Type':'application/json','X-Aksh-Request':'1','X-CSRF-Token':csrfHeaders['X-CSRF-Token'] || ''},body:'{}'},r=>r.status===403);
 await probe('Untrusted origin not granted CORS', '/api/health', {headers:{Origin:'https://untrusted.invalid'}}, r => !r.headers.has('access-control-allow-origin'));
 await probe('Trusted origin granted CORS', '/api/health', {headers:{Origin:'https://akshsystems.com'}}, r => r.headers.get('access-control-allow-origin') === 'https://akshsystems.com');
 await probe('API cache prevention', '/api/health', {}, r => /no-store/i.test(r.headers.get('cache-control') || ''));
@@ -26,6 +36,7 @@ const strictPolicy = r => {
     directives['script-src']?.includes("'self'") &&
     !directives['script-src'].some(v => ["'unsafe-inline'", "'unsafe-eval'", "*", "https:", "http:"].includes(v)) &&
     directives['script-src-attr']?.includes("'none'") &&
+    ['img-src','connect-src','worker-src'].every(k=>directives[k]?.every(v=>!v.includes('*') && !['https:','http:','blob:'].includes(v))) &&
     !r.headers.has('content-security-policy-report-only');
 };
 for(const path of ['/', '/about', '/contact', '/services', '/admin']) {

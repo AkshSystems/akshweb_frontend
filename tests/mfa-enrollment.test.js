@@ -1,3 +1,4 @@
+import { csrfHeaders } from "./helpers/csrf.js";
 // Isolated integration: no real credentials, database, or mail.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -48,7 +49,7 @@ test("enrolled admin requires valid TOTP, rejects replay and authenticates a ver
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
   t.after(()=>new Promise(r=>server.close(r)));
   const base="http://127.0.0.1:"+server.address().port+"/api";
-  const post=(otp)=>original(base+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json","X-Aksh-Request":"1"},body:JSON.stringify({email:admin.email,password:"fixture-password",...(otp?{otp}:{})})});
+  const post=async(otp)=>original(base+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json",...(await csrfHeaders(base,original))},body:JSON.stringify({email:admin.email,password:"fixture-password",...(otp?{otp}:{})})});
   const noOtp=await post();assert.equal(noOtp.status,401);assert.equal((await noOtp.json()).mfaRequired,true);assert.equal(noOtp.headers.get("set-cookie"),null);
   const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
   const digest=createHmac("sha1",decodeBase32(secret)).update(counter).digest(),offset=digest[digest.length-1]&15;
@@ -57,6 +58,6 @@ test("enrolled admin requires valid TOTP, rejects replay and authenticates a ver
   const cookie=valid.headers.get("set-cookie").split(";")[0];
   const me=await original(base+"/auth/me",{headers:{Cookie:cookie}});assert.equal(me.status,200);
   const replay=await post(otp);assert.equal(replay.status,401);assert.equal(replay.headers.get("set-cookie"),null);
-  const logout=await original(base+"/auth/logout",{method:"POST",headers:{Cookie:cookie,"X-Aksh-Request":"1","Content-Type":"application/json"},body:"{}"});assert.equal(logout.status,204);
+  const logout=await original(base+"/auth/logout",{method:"POST",headers:{...(await csrfHeaders(base,original,cookie)),"Content-Type":"application/json"},body:"{}"});assert.equal(logout.status,204);
   assert.equal((await original(base+"/auth/me",{headers:{Cookie:cookie}})).status,401);
 });

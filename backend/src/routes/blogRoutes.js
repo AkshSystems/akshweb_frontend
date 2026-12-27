@@ -6,6 +6,8 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
+import { isTrustedImageUrl } from "../utils/trustedImage.js";
+
 const router = Router();
 
 const listQuery = [
@@ -33,7 +35,7 @@ const createRules = [
   body("tags").optional().isArray(),
   body("tags.*").optional().trim().isLength({ max: 50 }),
   body("published").optional().isBoolean(),
-  body("coverImageUrl").optional({ values: "falsy" }).trim().isLength({ max: 2000 }),
+  body(["coverImageUrl", "cover_image_url"]).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 2000 }).custom(isTrustedImageUrl).withMessage("Use a company or public Supabase Storage image URL"),
   validateRequest,
 ];
 
@@ -54,7 +56,7 @@ const updateRules = [
   body("tags").optional().isArray(),
   body("tags.*").optional().trim().isLength({ max: 50 }),
   body("published").optional().isBoolean(),
-  body("coverImageUrl").optional({ values: "falsy" }).trim().isLength({ max: 2000 }),
+  body(["coverImageUrl", "cover_image_url"]).optional({ values: "falsy" }).isString().bail().trim().isLength({ max: 2000 }).custom(isTrustedImageUrl).withMessage("Use a company or public Supabase Storage image URL"),
   validateRequest,
 ];
 

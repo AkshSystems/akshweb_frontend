@@ -34,6 +34,8 @@ async function checkViewport(browser, width, height) {
     if (u.origin !== base) return route.abort(); // No production API requests or third-party side effects.
     if (!p.startsWith("/api/")) return route.continue();
     const send = (data, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
+    if (p === "/api/csrf") return send({token:"a".repeat(64)});
+    if (!["GET","HEAD","OPTIONS"].includes(method)) assert.equal(req.headers()["x-csrf-token"],"a".repeat(64));
     if (p === "/api/services") return send([service, { id: "inactive", _id: "inactive", title: "Inactive fixture", is_active: false }]);
     if (p === "/api/services/" + serviceId) return send(service);
     if (p === "/api/blogs") return send([post, { ...post, id: "draft", _id: "draft", title: "Draft fixture", published: false }]);

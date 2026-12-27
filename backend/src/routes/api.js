@@ -12,7 +12,12 @@ import { testimonialRoutes } from "./testimonialRoutes.js";
 import { seoRoutes } from "./seoRoutes.js";
 import { applicationRoutes } from "./applicationRoutes.js";
 
+import { verifyRequest } from "../utils/security.js";
+import { issueCsrf } from "../utils/csrf.js";
+
 export const apiRouter = Router();
+
+apiRouter.get("/csrf", verifyRequest, issueCsrf);
 
 apiRouter.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", service: "server" });

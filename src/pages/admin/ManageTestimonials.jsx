@@ -264,7 +264,7 @@ export default function ManageTestimonials() {
                 />
               </Box>
               <TextField 
-                fullWidth label="Avatar URL" type="url" placeholder="https://..." variant="filled"
+                fullWidth label="Avatar URL" type="url" helperText="Use a company-hosted image or a public AKSH Supabase Storage URL." placeholder="https://..." variant="filled"
                 value={form.avatarUrl} onChange={e => setForm({ ...form, avatarUrl: e.target.value })} 
               />
               <TextField 

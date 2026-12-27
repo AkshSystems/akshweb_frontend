@@ -321,7 +321,7 @@ export default function ManageBlogs() {
                 value={form.excerpt} onChange={e => setForm({ ...form, excerpt: e.target.value })} 
               />
               <TextField 
-                fullWidth label="Cover Image URL" type="url" variant="filled"
+                fullWidth label="Cover Image URL" type="url" helperText="Use a company-hosted image or a public AKSH Supabase Storage URL." variant="filled"
                 value={form.coverImageUrl} onChange={e => setForm({ ...form, coverImageUrl: e.target.value })} 
               />
               <TextField 

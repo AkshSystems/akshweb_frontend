@@ -11,7 +11,19 @@ const api = axios.create({
   timeout: 30_000,
 });
 
-api.interceptors.request.use((config) => {
+// Fetch an uncached token immediately before each write, including login/logout.
+let csrfPending;
+api.interceptors.request.use(async (config) => {
+  if (config.baseURL !== "/api/" || /^(?:[a-z][a-z0-9+.-]*:|\/\/)|\\/i.test(config.url || "")) {
+    throw new Error("Only same-origin API requests are allowed");
+  }
+  if (!["get", "head", "options"].includes((config.method || "get").toLowerCase())) {
+    csrfPending ||= api.get("csrf").then(({data}) => {
+      if (!/^[a-f0-9]{64}$/.test(data?.token || "")) throw new Error("Request verification unavailable");
+      return data.token;
+    }).finally(() => { csrfPending = undefined; });
+    config.headers.set("X-CSRF-Token", await csrfPending);
+  }
   // Contact writes may encounter an API cold start or SMTP submission delay. Do not retry writes.
   if (isContactSubmission(config)) {
     config.timeout = CONTACT_TIMEOUT_MS;

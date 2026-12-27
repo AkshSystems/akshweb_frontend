@@ -24,6 +24,7 @@ test("Vercel and isolated server enforce identical CSP with strict JavaScript so
   assert.ok(directives["script-src"].includes("https://challenges.cloudflare.com"));
   assert.deepEqual(directives["frame-ancestors"],["'none'"]);
   assert.deepEqual(directives["object-src"],["'none'"]);
+  for (const key of ["connect-src","img-src","worker-src"]) assert.ok(directives[key].every(v=>!v.includes("*") && !["https:","http:","blob:"].includes(v)),key);
 });
 test("public static CORS never creates a wildcard or overrides the API",()=>{
   const rule=config.headers.find(r=>r.source==="/((?!api(?:/|$)).*)");
