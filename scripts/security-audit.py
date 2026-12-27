@@ -216,11 +216,14 @@ def aggregate(deep):
                 for alert in site.get("alerts", []):
                     key = safe_text(alert["pluginid"])
                     risk = {"3": "HIGH", "2": "MEDIUM", "1": "LOW", "0": "INFO"}.get(str(alert["riskcode"]), "INFO")
-                    alerts[key] = {"check": "ZAP sandbox: " + safe_text(alert["name"]),
+                    # ZAP can report several distinct findings with the same plugin ID.
+                    # Preserve each variant rather than overwriting an earlier alert.
+                    name = safe_text(alert["name"])
+                    alerts[(key, name)] = {"check": "ZAP sandbox: " + name,
                                    "status": "FINDING" if risk != "INFO" else "INFO",
                                    "severity": risk, "detail": "Rule " + key + "; " + zap_location_categories(alert) + "; requires human validation"}
             rows.extend(alerts.values())
-            rows.append({"check": "ZAP sandbox baseline", "status": "PASS", "severity": "INFO", "detail": f"{len(alerts)} distinct alert rules"})
+            rows.append({"check": "ZAP sandbox baseline", "status": "PASS", "severity": "INFO", "detail": f"{len(alerts)} distinct alert variants"})
         except (OSError, ValueError, KeyError, TypeError):
             rows.append({"check": "ZAP sandbox baseline", "status": "ERROR", "severity": "INFO", "detail": "Scan incomplete or scanner error"})
     else:
