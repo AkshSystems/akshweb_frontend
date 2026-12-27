@@ -60,7 +60,7 @@ async function checkViewport(browser, width, height) {
   page.on("console", message => { if (message.type() === "error" && /violates the following Content Security Policy|violates.*Content Security Policy|violated the following Content Security Policy/i.test(message.text())) errors.push(message.text()); });
   const goto = async path => {
     const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
-    assert.equal(response.status(), 200, path);
+    assert.equal(response.status(), path === "/does-not-exist" ? 404 : 200, path);
     await page.locator("h1,h2,h5").first().waitFor({ state: "visible" });
   };
   const overflow = async label => {
@@ -204,7 +204,12 @@ async function checkViewport(browser, width, height) {
     await goto("/careers");
     await page.waitForURL("**/career");
     await check("/does-not-exist", page.getByText("Page not found."));
-    await check("/admin", page.getByRole("button", { name: "Access Dashboard" }));
+    await goto("/");
+    await page.getByRole("link",{name:"Admin access"}).click();
+    await page.waitForURL("**/admin");
+    await page.getByRole("button", { name: "Access Dashboard" }).waitFor();
+    const adminPolicy=await page.evaluate(()=>performance.getEntriesByType("navigation")[0].name);
+    assert.ok(adminPolicy.endsWith("/admin"),"Admin needs a new document for its scoped CSP");
     await page.getByLabel("Admin Email").fill("qa@example.com");
     await page.getByLabel("Secret Key").fill("fixture-only");
     await page.getByRole("button", { name: "Access Dashboard" }).click();

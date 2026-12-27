@@ -47,7 +47,7 @@ jobs:
           qa="$RUNNER_TEMP/akshweb-browser-qa"
           npm install --prefix "$qa" --no-audit --no-fund --ignore-scripts playwright@1.51.1
           "$qa/node_modules/.bin/playwright" install --with-deps chromium
-          npm run preview -- --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/akshweb-preview.log" 2>&1 &
+          PORT=4174 SUPABASE_URL=http://127.0.0.1:1 SUPABASE_SECRET_KEY=fixture-only JWT_SECRET=fixture-only-isolated-not-production SECURITY_DB_ENABLED=false npm start > "$RUNNER_TEMP/akshweb-preview.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in {1..30}; do

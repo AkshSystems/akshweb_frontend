@@ -5,6 +5,7 @@ import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { formLimit,botCheck } from "../middleware/publicFormSecurity.js";
+import { verifyRequest } from "../utils/security.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
 const router = Router();
@@ -56,7 +57,7 @@ const createRules = [
 ];
 
 /** Public endpoint to apply for a job */
-router.post("/", createRules, asyncHandler(formLimit("application",5,90)), asyncHandler(botCheck("application")), asyncHandler(applicationController.createApplication));
+router.post("/", verifyRequest, createRules, asyncHandler(formLimit("application",5,90)), asyncHandler(botCheck("application")), asyncHandler(applicationController.createApplication));
 
 /** Admin-only endpoints to manage applications */
 router.get(

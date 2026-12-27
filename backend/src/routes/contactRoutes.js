@@ -5,6 +5,7 @@ import { authenticateAdmin } from "../middleware/authenticateAdmin.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { mongoIdParam } from "../middleware/mongoIdParam.js";
 import { formLimit,botCheck } from "../middleware/publicFormSecurity.js";
+import { verifyRequest } from "../utils/security.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 
 const router = Router();
@@ -39,7 +40,7 @@ const createRules = [
 ];
 
 /** Public: site visitors submit the contact form */
-router.post("/", createRules, asyncHandler(formLimit("contact",3,60)), asyncHandler(botCheck("contact")), asyncHandler(contactController.createContact));
+router.post("/", verifyRequest, createRules, asyncHandler(formLimit("contact",3,60)), asyncHandler(botCheck("contact")), asyncHandler(contactController.createContact));
 
 /** Admin-only: list, read, and reply to submissions */
 router.get(

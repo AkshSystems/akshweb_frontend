@@ -45,6 +45,14 @@ class RedirectChecks(unittest.TestCase):
             row = next(r for r in rows if r["check"] == "HTTPS www canonical redirect")
             self.assertEqual(row["status"], "ERROR")
 
+    def test_zap_locations_do_not_expose_query_or_raw_evidence(self):
+        finding = {"instances": [
+            {"uri": "http://fixture:3001/assets/index-abc.js?token=example", "evidence": "secret"},
+            {"uri": "http://fixture:3001/contact?email=private@example.com"},
+            {"uri": "http://fixture:3001/api/contacts/private-id"},
+        ]}
+        self.assertEqual(audit.zap_location_categories(finding), "/contact, API, static asset")
+
 
 if __name__ == "__main__":
     unittest.main()

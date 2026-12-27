@@ -1,15 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SITE_CSP, PRIVATE_CACHE, PUBLIC_ORIGIN, isAdminPath } from "../backend/src/utils/siteHeaders.js";
+import { SITE_CSP, ADMIN_CSP, PRIVATE_CACHE, PUBLIC_ORIGIN, isAdminPath } from "../backend/src/utils/siteHeaders.js";
 const config=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
 const header=(rule,key)=>rule.headers.find(h=>h.key.toLowerCase()===key.toLowerCase())?.value;
 test("Vercel and isolated server enforce identical CSP with strict JavaScript sources",()=>{
-  for(const source of ["/","/:path*"]){
+  for(const source of ["/","/((?!admin(?:\\.html|/|$)).+)"]){
     const rule=config.headers.find(x=>x.source===source);
     assert.equal(header(rule,"Content-Security-Policy"),SITE_CSP);
     assert.equal(header(rule,"Content-Security-Policy-Report-Only"),undefined);
   }
+  for(const source of ["/admin","/admin.html","/admin/:path*"]){
+    assert.equal(header(config.headers.find(x=>x.source===source),"Content-Security-Policy"),ADMIN_CSP);
+  }
+  assert.equal(header(config.headers.find(x=>x.source==="/:path*"),"Content-Security-Policy"),undefined);
+  assert.ok(!SITE_CSP.includes("'unsafe-inline'"));
+  assert.ok(ADMIN_CSP.includes("style-src 'self' 'unsafe-inline'"));
   const directives=Object.fromEntries(SITE_CSP.split(";").map(d=>d.trim().split(/\s+/)).map(([k,...v])=>[k,v]));
   assert.deepEqual(directives["default-src"],["'self'"]);
   assert.deepEqual(directives["script-src-attr"],["'none'"]);
