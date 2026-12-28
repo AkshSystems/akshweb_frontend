@@ -16,10 +16,10 @@ const links = [
 const label = value => value == null ? "Unavailable" : String(value);
 const formatDate = value => value ? new Date(value).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) + " IST" : "Not checked";
 function Metric({title,value,detail,icon,color="default"}) {
-  return <Paper variant="outlined" sx={{p:2.25,minWidth:0,bgcolor:"#0D1117"}}>
-    <Box sx={{display:"flex",alignItems:"center",gap:1.25,mb:2,color:"#00D4FF"}}>{icon}<Typography variant="body2" sx={{color:"#9CA3AF",fontWeight:600}}>{title}</Typography></Box>
+  return <Paper variant="outlined" sx={{p:2.25,minWidth:0,boxShadow:"0 2px 8px #171c2408",bgcolor:"#ffffff"}}>
+    <Box sx={{display:"flex",alignItems:"center",gap:1.25,mb:2,color:"#d31920"}}><Box sx={{width:40,height:40,display:"grid",placeItems:"center",bgcolor:"#f9edeb",borderRadius:2,flexShrink:0}}>{icon}</Box><Typography variant="body2" sx={{color:"#606773",fontWeight:600}}>{title}</Typography></Box>
     <Typography component="div" variant="h5" sx={{overflowWrap:"anywhere",fontSize:"1.35rem",mb:.75}}><Chip label={value} color={color} variant="outlined" sx={{maxWidth:"100%",fontWeight:700}}/></Typography>
-    <Typography variant="caption" sx={{color:"#9CA3AF"}}>{detail}</Typography>
+    <Typography variant="caption" sx={{color:"#606773"}}>{detail}</Typography>
   </Paper>;
 }
 
@@ -49,9 +49,9 @@ export default function MonitoringDashboard({onSessionExpired}) {
   },[refresh]);
   const db=snapshot?.database, security=snapshot?.security, email=snapshot?.email, turnstile=snapshot?.turnstile;
   const hasSnapshot=Boolean(snapshot);
-  return <Box sx={{p:{xs:1.5,sm:3},display:"grid",gap:2.5}}>
+  return <Box sx={{p:0,display:"grid",gap:2.5}}>
     <Box sx={{display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:2}}>
-      <Box><Typography variant="h6">System overview</Typography><Typography variant="body2" sx={{color:"#9CA3AF"}}>Last checked: {formatDate(snapshot?.checkedAt)} · Refreshes every minute while open</Typography></Box>
+      <Box><Typography variant="h6">System overview</Typography><Typography variant="body2" sx={{color:"#606773"}}>Last checked: {formatDate(snapshot?.checkedAt)} · Refreshes every minute while open</Typography></Box>
       <Button variant="outlined" startIcon={<Refresh/>} onClick={refresh} disabled={loading}>Refresh now</Button>
     </Box>
     {loading&&<LinearProgress aria-label="Updating monitoring data"/>}
@@ -65,13 +65,13 @@ export default function MonitoringDashboard({onSessionExpired}) {
       <Metric title="Persistent sessions" value={security?security.persistentSessions?"Enabled":"Disabled":"Unknown"} detail="Server-side session storage and revocation" icon={<Security/>} color={security?.persistentSessions?"success":security?"warning":"default"}/>
     </Box>
     <Box sx={{display:"grid",gridTemplateColumns:{xs:"minmax(0,1fr)",md:"repeat(3,minmax(0,1fr))"},gap:1.5}}>
-      {[["Active administrator sessions",security?.activeSessions],["Sign-in failures / blocks (24h)",security?.failedAttempts24h],["Successful sign-ins (24h)",security?.successfulLogins24h]].map(([name,value])=><Paper key={name} variant="outlined" sx={{p:2, bgcolor:"#0D1117"}}><Typography variant="body2" sx={{color:"#9CA3AF"}}>{name}</Typography><Typography variant="h5" sx={{mt:1}}>{label(value)}</Typography></Paper>)}
+      {[["Active administrator sessions",security?.activeSessions],["Sign-in failures / blocks (24h)",security?.failedAttempts24h],["Successful sign-ins (24h)",security?.successfulLogins24h]].map(([name,value])=><Paper key={name} variant="outlined" sx={{p:2, bgcolor:"#ffffff"}}><Typography variant="body2" sx={{color:"#606773"}}>{name}</Typography><Typography variant="h5" sx={{mt:1}}>{label(value)}</Typography></Paper>)}
     </Box>
-    <Paper variant="outlined" sx={{p:{xs:1.5,sm:2.5},bgcolor:"#0D1117",minWidth:0}}>
+    <Paper variant="outlined" sx={{p:{xs:1.5,sm:2.5},bgcolor:"#ffffff",minWidth:0}}>
       <Typography variant="h6" sx={{mb:1}}>Recent security activity</Typography>
-      <Typography variant="body2" sx={{color:"#9CA3AF",mb:2}}>Latest 12 events in the last 24 hours. No passwords, codes or personal data are displayed.</Typography>
-      {!Array.isArray(security?.events)?<Typography color="text.secondary">Activity is unavailable.</Typography>:security.events.length===0?<Typography color="text.secondary">No recorded events in this period.</Typography>:security.events.map((event,i)=><Box key={event.createdAt+"-"+i} sx={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center",gap:.5,py:1.5,borderTop:"1px solid #1F2937"}}><Typography variant="body2" sx={{color:"#F9FAFB"}}>{eventLabels[event.event]||"Security event"}</Typography><Typography variant="caption" sx={{color:"#9CA3AF"}}>{formatDate(event.createdAt)}</Typography></Box>)}
+      <Typography variant="body2" sx={{color:"#606773",mb:2}}>Latest 12 events in the last 24 hours. No passwords, codes or personal data are displayed.</Typography>
+      {!Array.isArray(security?.events)?<Typography color="text.secondary">Activity is unavailable.</Typography>:security.events.length===0?<Typography color="text.secondary">No recorded events in this period.</Typography>:security.events.map((event,i)=><Box key={event.createdAt+"-"+i} sx={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",alignItems:"center",gap:.5,py:1.5,borderTop:"1px solid #dedfdd"}}><Typography variant="body2" sx={{color:"#171c24"}}>{eventLabels[event.event]||"Security event"}</Typography><Typography variant="caption" sx={{color:"#606773"}}>{formatDate(event.createdAt)}</Typography></Box>)}
     </Paper>
-    <Paper variant="outlined" sx={{p:2,bgcolor:"#0D1117"}}><Typography variant="h6" sx={{mb:1}}>External monitoring</Typography><Typography variant="body2" sx={{color:"#9CA3AF",mb:2}}>Open the original dashboards for deployment history, audit reports, database operations and delivery logs.</Typography><Box sx={{display:"flex",flexWrap:"wrap",gap:1}}>{links.map(([name,href])=><Button key={name} component="a" href={href} target="_blank" rel="noopener noreferrer" endIcon={<Launch/>} variant="outlined" size="small">{name}</Button>)}</Box></Paper>
+    <Paper variant="outlined" sx={{p:2,bgcolor:"#ffffff"}}><Typography variant="h6" sx={{mb:1}}>External monitoring</Typography><Typography variant="body2" sx={{color:"#606773",mb:2}}>Open the original dashboards for deployment history, audit reports, database operations and delivery logs.</Typography><Box sx={{display:"flex",flexWrap:"wrap",gap:1}}>{links.map(([name,href])=><Button key={name} component="a" href={href} target="_blank" rel="noopener noreferrer" endIcon={<Launch/>} variant="outlined" size="small">{name}</Button>)}</Box></Paper>
   </Box>;
 }

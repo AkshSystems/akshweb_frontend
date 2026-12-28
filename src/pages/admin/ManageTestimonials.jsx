@@ -89,7 +89,7 @@ export default function ManageTestimonials() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #dedfdd' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Testimonials ({items.length})</Typography>
         <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           <Button 
@@ -98,11 +98,11 @@ export default function ManageTestimonials() {
             variant="outlined" 
             size="small"
             sx={{ 
-              borderColor: '#00D4FF', 
-              color: '#00D4FF', 
+              borderColor: '#d31920', 
+              color: '#d31920', 
               '&:hover': { 
-                borderColor: '#00B8DE', 
-                backgroundColor: 'rgba(0, 212, 255, 0.05)' 
+                borderColor: '#ae1017', 
+                backgroundColor: 'rgba(211, 25, 32, 0.05)' 
               } 
             }}
           >
@@ -114,11 +114,11 @@ export default function ManageTestimonials() {
             variant="contained" 
             size="small"
             sx={{ 
-              backgroundColor: '#00D4FF', 
-              color: '#080B12', 
+              backgroundColor: '#d31920', 
+              color: '#ffffff', 
               fontWeight: 700, 
               '&:hover': { 
-                backgroundColor: '#00B8DE' 
+                backgroundColor: '#ae1017' 
               } 
             }}
           >
@@ -127,11 +127,11 @@ export default function ManageTestimonials() {
         </Stack>
       </Box>
 
-      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{error}</Alert>}
 
       <TableContainer sx={{ bgcolor: 'transparent', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ bgcolor: '#0D1117' }}>
+          <TableHead sx={{ bgcolor: '#f7f6f3' }}>
             <TableRow>
               <TableCell>User</TableCell>
               <TableCell>Role / Company</TableCell>
@@ -155,11 +155,11 @@ export default function ManageTestimonials() {
                       sx={{ 
                         width: 32, 
                         height: 32, 
-                        bgcolor: 'rgba(0, 212, 255, 0.1)', 
-                        color: '#00D4FF', 
+                        bgcolor: 'rgba(211, 25, 32, 0.1)', 
+                        color: '#d31920', 
                         fontWeight: 700,
                         fontSize: '0.85rem',
-                        border: '1px solid rgba(0, 212, 255, 0.2)'
+                        border: '1px solid rgba(211, 25, 32, 0.2)'
                       }}
                     >
                       {doc.name ? doc.name.charAt(0) : '?'}
@@ -173,8 +173,8 @@ export default function ManageTestimonials() {
                     value={doc.rating || 0} 
                     readOnly 
                     size="small" 
-                    sx={{ color: '#F59E0B' }}
-                    emptyIcon={<StarIcon style={{ opacity: 0.2, color: '#6B7280' }} fontSize="inherit" />}
+                    sx={{ color: '#985b05' }}
+                    emptyIcon={<StarIcon style={{ opacity: 0.2, color: '#606773' }} fontSize="inherit" />}
                   />
                 </TableCell>
                 <TableCell>
@@ -183,9 +183,9 @@ export default function ManageTestimonials() {
                       label="Featured" 
                       size="small" 
                       sx={{ 
-                        bgcolor: 'rgba(0, 212, 255, 0.1)', 
-                        color: '#00D4FF', 
-                        border: '1px solid rgba(0, 212, 255, 0.2)',
+                        bgcolor: 'rgba(211, 25, 32, 0.1)', 
+                        color: '#d31920', 
+                        border: '1px solid rgba(211, 25, 32, 0.2)',
                         fontWeight: 600,
                         fontSize: '0.72rem',
                         height: '20px'
@@ -210,7 +210,7 @@ export default function ManageTestimonials() {
                     <IconButton 
                       onClick={() => handleOpen(doc)} 
                       size="small"
-                      sx={{ color: '#00D4FF', mr: 0.5, '&:hover': { backgroundColor: 'rgba(0, 212, 255, 0.08)' } }}
+                      sx={{ color: '#d31920', mr: 0.5, '&:hover': { backgroundColor: 'rgba(211, 25, 32, 0.08)' } }}
                     >
                       <EditIcon fontSize="small" />
                     </IconButton>
@@ -219,7 +219,7 @@ export default function ManageTestimonials() {
                     <IconButton 
                       onClick={() => setDelTarget(doc)} 
                       size="small" 
-                      sx={{ color: '#FF2D2D', '&:hover': { backgroundColor: 'rgba(255, 45, 45, 0.08)' } }}
+                      sx={{ color: '#c51e25', '&:hover': { backgroundColor: 'rgba(197, 30, 37, 0.08)' } }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
@@ -234,12 +234,12 @@ export default function ManageTestimonials() {
       {/* Add/Edit Dialog */}
       <Dialog open={!!modal} onClose={() => setModal(null)} fullWidth maxWidth="sm">
         <form method="post" onSubmit={handleSubmit}>
-          <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
+          <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>
             {modal === "add" ? "New Testimonial" : "Edit Testimonial"}
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+          <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
-              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{saveErr}</Alert>}
+              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{saveErr}</Alert>}
               <TextField 
                 required fullWidth label="Client Name" variant="filled"
                 value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} 
@@ -254,13 +254,13 @@ export default function ManageTestimonials() {
                   value={form.company} onChange={e => setForm({ ...form, company: e.target.value })} 
                 />
               </Stack>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, bgcolor: '#0D1117', p: 2, borderRadius: 2, border: '1px solid #1F2937' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, bgcolor: '#f7f6f3', p: 2, borderRadius: 2, border: '1px solid #dedfdd' }}>
                 <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>Rating</Typography>
                 <Rating 
                   value={form.rating} 
                   onChange={(_, val) => setForm({ ...form, rating: val })} 
-                  sx={{ color: '#F59E0B' }}
-                  emptyIcon={<StarIcon style={{ opacity: 0.2, color: '#6B7280' }} fontSize="inherit" />}
+                  sx={{ color: '#985b05' }}
+                  emptyIcon={<StarIcon style={{ opacity: 0.2, color: '#606773' }} fontSize="inherit" />}
                 />
               </Box>
               <TextField 
@@ -277,9 +277,9 @@ export default function ManageTestimonials() {
               />
             </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-            <Button onClick={() => setModal(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}>
+          <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+            <Button onClick={() => setModal(null)} sx={{ color: '#606773' }}>Cancel</Button>
+            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#d31920', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#ae1017' } }}>
               {saving ? <CircularProgress size={20} color="inherit" /> : "Save Testimonial"}
             </Button>
           </DialogActions>
@@ -288,15 +288,15 @@ export default function ManageTestimonials() {
 
       {/* Delete Confirmation */}
       <Dialog open={!!delTarget} onClose={() => setDelTarget(null)}>
-        <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>Confirm Delete</DialogTitle>
-        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#111827' }}>
+        <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>Confirm Delete</DialogTitle>
+        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#ffffff' }}>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Are you sure you want to delete testimonial from <strong>{delTarget?.name}</strong>? This action cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-          <Button onClick={() => setDelTarget(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#FF2D2D', color: '#white', fontWeight: 700, '&:hover': { backgroundColor: '#E02424' } }}>Delete</Button>
+        <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+          <Button onClick={() => setDelTarget(null)} sx={{ color: '#606773' }}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#c51e25', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#a81118' } }}>Delete</Button>
         </DialogActions>
       </Dialog>
     </Box>

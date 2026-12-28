@@ -103,13 +103,13 @@ export default function ManageJobs() {
 
   const getStatusChip = (doc) => {
     let label = doc.isOpen ? "Open" : "Closed";
-    let color = doc.isOpen ? "#10B981" : "#FF2D2D";
-    let bgcolor = doc.isOpen ? "rgba(16, 185, 129, 0.1)" : "rgba(255, 45, 45, 0.1)";
-    let borderColor = doc.isOpen ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 45, 45, 0.2)";
+    let color = doc.isOpen ? "#087449" : "#c51e25";
+    let bgcolor = doc.isOpen ? "rgba(16, 185, 129, 0.1)" : "rgba(197, 30, 37, 0.1)";
+    let borderColor = doc.isOpen ? "rgba(16, 185, 129, 0.2)" : "rgba(197, 30, 37, 0.2)";
 
     if (doc.status === 'draft') {
       label = "Draft";
-      color = "#6B7280";
+      color = "#606773";
       bgcolor = "rgba(107, 114, 128, 0.1)";
       borderColor = "rgba(107, 114, 128, 0.2)";
     }
@@ -132,7 +132,7 @@ export default function ManageJobs() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #dedfdd' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Jobs ({items.length})</Typography>
         <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           <Button 
@@ -141,11 +141,11 @@ export default function ManageJobs() {
             variant="outlined" 
             size="small"
             sx={{ 
-              borderColor: '#00D4FF', 
-              color: '#00D4FF', 
+              borderColor: '#d31920', 
+              color: '#d31920', 
               '&:hover': { 
-                borderColor: '#00B8DE', 
-                backgroundColor: 'rgba(0, 212, 255, 0.05)' 
+                borderColor: '#ae1017', 
+                backgroundColor: 'rgba(211, 25, 32, 0.05)' 
               } 
             }}
           >
@@ -157,11 +157,11 @@ export default function ManageJobs() {
             variant="contained" 
             size="small"
             sx={{ 
-              backgroundColor: '#00D4FF', 
-              color: '#080B12', 
+              backgroundColor: '#d31920', 
+              color: '#ffffff', 
               fontWeight: 700, 
               '&:hover': { 
-                backgroundColor: '#00B8DE' 
+                backgroundColor: '#ae1017' 
               } 
             }}
           >
@@ -170,11 +170,11 @@ export default function ManageJobs() {
         </Stack>
       </Box>
 
-      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{error}</Alert>}
 
       <TableContainer sx={{ bgcolor: 'transparent', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ bgcolor: '#0D1117' }}>
+          <TableHead sx={{ bgcolor: '#f7f6f3' }}>
             <TableRow>
               <TableCell>Position</TableCell>
               <TableCell>Department</TableCell>
@@ -199,9 +199,9 @@ export default function ManageJobs() {
                     sx={{ 
                       borderRadius: '6px', 
                       fontWeight: 600, 
-                      bgcolor: 'rgba(0, 212, 255, 0.08)', 
-                      color: '#00D4FF',
-                      border: '1px solid rgba(0, 212, 255, 0.15)',
+                      bgcolor: 'rgba(211, 25, 32, 0.08)', 
+                      color: '#d31920',
+                      border: '1px solid rgba(211, 25, 32, 0.15)',
                       fontSize: '0.7rem'
                     }} 
                   />
@@ -214,7 +214,7 @@ export default function ManageJobs() {
                     <IconButton 
                       onClick={() => handleOpen(doc)} 
                       size="small"
-                      sx={{ color: '#00D4FF', mr: 0.5, '&:hover': { backgroundColor: 'rgba(0, 212, 255, 0.08)' } }}
+                      sx={{ color: '#d31920', mr: 0.5, '&:hover': { backgroundColor: 'rgba(211, 25, 32, 0.08)' } }}
                     >
                       <EditIcon fontSize="small" />
                     </IconButton>
@@ -223,7 +223,7 @@ export default function ManageJobs() {
                     <IconButton 
                       onClick={() => setDelTarget(doc)} 
                       size="small" 
-                      sx={{ color: '#FF2D2D', '&:hover': { backgroundColor: 'rgba(255, 45, 45, 0.08)' } }}
+                      sx={{ color: '#c51e25', '&:hover': { backgroundColor: 'rgba(197, 30, 37, 0.08)' } }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
@@ -238,12 +238,12 @@ export default function ManageJobs() {
       {/* Add/Edit Dialog */}
       <Dialog open={!!modal} onClose={() => setModal(null)} fullWidth maxWidth="md">
         <form method="post" onSubmit={handleSubmit}>
-          <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
+          <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>
             {modal === "add" ? "New Job Opening" : "Edit Job Opening"}
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+          <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
-              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{saveErr}</Alert>}
+              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{saveErr}</Alert>}
               <TextField 
                 required fullWidth label="Position Title" variant="filled"
                 value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} 
@@ -260,15 +260,15 @@ export default function ManageJobs() {
               </Stack>
               <Stack direction="row" spacing={2}>
                 <FormControl fullWidth variant="filled">
-                  <InputLabel sx={{ color: 'text.secondary', '&.Mui-focused': { color: '#00D4FF' } }}>Employment Configuration</InputLabel>
+                  <InputLabel sx={{ color: 'text.secondary', '&.Mui-focused': { color: '#d31920' } }}>Employment Configuration</InputLabel>
                   <Select 
                     value={form.employmentType} 
                     label="Employment Configuration"
                     onChange={e => setForm({ ...form, employmentType: e.target.value })}
                     sx={{
-                      backgroundColor: '#0D1117',
-                      '&:hover': { backgroundColor: '#0D1117' },
-                      '&.Mui-focused': { backgroundColor: '#0D1117' }
+                      backgroundColor: '#f7f6f3',
+                      '&:hover': { backgroundColor: '#f7f6f3' },
+                      '&.Mui-focused': { backgroundColor: '#f7f6f3' }
                     }}
                   >
                     {EMPLOYMENT_TYPES.map(t => <MenuItem key={t} value={t}>{EMPLOYMENT_LABELS[t]}</MenuItem>)}
@@ -307,9 +307,9 @@ export default function ManageJobs() {
               />
             </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-            <Button onClick={() => setModal(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}>
+          <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+            <Button onClick={() => setModal(null)} sx={{ color: '#606773' }}>Cancel</Button>
+            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#d31920', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#ae1017' } }}>
               {saving ? <CircularProgress size={20} color="inherit" /> : "Commit Changes"}
             </Button>
           </DialogActions>
@@ -318,15 +318,15 @@ export default function ManageJobs() {
 
       {/* Delete Confirmation */}
       <Dialog open={!!delTarget} onClose={() => setDelTarget(null)}>
-        <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>Confirm Delete</DialogTitle>
-        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#111827' }}>
+        <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>Confirm Delete</DialogTitle>
+        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#ffffff' }}>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Are you sure you want to permanently remove <strong>{delTarget?.title}</strong>? This action will archive current progress and remove it from listings.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-          <Button onClick={() => setDelTarget(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#FF2D2D', color: 'white', fontWeight: 700, '&:hover': { backgroundColor: '#E02424' } }}>Delete</Button>
+        <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+          <Button onClick={() => setDelTarget(null)} sx={{ color: '#606773' }}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#c51e25', color: 'white', fontWeight: 700, '&:hover': { backgroundColor: '#a81118' } }}>Delete</Button>
         </DialogActions>
       </Dialog>
     </Box>

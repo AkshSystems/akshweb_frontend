@@ -59,7 +59,7 @@ export default function ViewApplications() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #dedfdd' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Applications ({items.length})</Typography>
         <Button 
           startIcon={<RefreshIcon sx={loading ? { animation: `${spin} 1s linear infinite` } : {}} />} 
@@ -67,11 +67,11 @@ export default function ViewApplications() {
           variant="outlined" 
           size="small"
           sx={{ 
-            borderColor: '#00D4FF', 
-            color: '#00D4FF', 
+            borderColor: '#d31920', 
+            color: '#d31920', 
             '&:hover': { 
-              borderColor: '#00B8DE', 
-              backgroundColor: 'rgba(0, 212, 255, 0.05)' 
+              borderColor: '#ae1017', 
+              backgroundColor: 'rgba(211, 25, 32, 0.05)' 
             } 
           }}
         >
@@ -79,12 +79,12 @@ export default function ViewApplications() {
         </Button>
       </Box>
 
-      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
-      {deleteError && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{deleteError}</Alert>}
+      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{error}</Alert>}
+      {deleteError && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{deleteError}</Alert>}
 
       <TableContainer sx={{ bgcolor: 'transparent', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ bgcolor: '#0D1117' }}>
+          <TableHead sx={{ bgcolor: '#f7f6f3' }}>
             <TableRow>
               <TableCell>Candidate</TableCell>
               <TableCell>Email</TableCell>
@@ -101,8 +101,8 @@ export default function ViewApplications() {
             ) : items.map((doc) => (
               <TableRow key={doc._id} hover>
                 <TableCell sx={{ fontWeight: 600, color: 'text.primary' }}>{doc.name}</TableCell>
-                <TableCell><Link href={`mailto:${doc.email}`} underline="hover" sx={{ color: '#00D4FF', '&:hover': { color: '#00B8DE' } }}>{doc.email}</Link></TableCell>
-                <TableCell sx={{ fontWeight: 600, color: '#00D4FF' }}>
+                <TableCell><Link href={`mailto:${doc.email}`} underline="hover" sx={{ color: '#d31920', '&:hover': { color: '#ae1017' } }}>{doc.email}</Link></TableCell>
+                <TableCell sx={{ fontWeight: 600, color: '#d31920' }}>
                   {doc.jobId?.title || "Unknown Position"}
                 </TableCell>
                 <TableCell sx={{ color: 'text.secondary' }}>{fmtDate(doc.createdAt)}</TableCell>
@@ -111,7 +111,7 @@ export default function ViewApplications() {
                     <IconButton 
                       onClick={() => setViewing(doc)} 
                       size="small"
-                      sx={{ color: '#00D4FF', mr: 0.5, '&:hover': { backgroundColor: 'rgba(0, 212, 255, 0.08)' } }}
+                      sx={{ color: '#d31920', mr: 0.5, '&:hover': { backgroundColor: 'rgba(211, 25, 32, 0.08)' } }}
                     >
                       <ViewIcon fontSize="small" />
                     </IconButton>
@@ -120,7 +120,7 @@ export default function ViewApplications() {
                     <IconButton 
                       onClick={() => handleDelete(doc._id)} 
                       size="small" 
-                      sx={{ color: '#FF2D2D', '&:hover': { backgroundColor: 'rgba(255, 45, 45, 0.08)' } }}
+                      sx={{ color: '#c51e25', '&:hover': { backgroundColor: 'rgba(197, 30, 37, 0.08)' } }}
                       disabled={deletingId === doc._id}
                     >
                       <DeleteIcon fontSize="small" />
@@ -135,22 +135,22 @@ export default function ViewApplications() {
 
       {/* View Application Dialog */}
       <Dialog open={!!viewing} onClose={() => setViewing(null)} fullWidth maxWidth="sm">
-        <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Application from {viewing?.name}</span>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>{fmtDate(viewing?.createdAt)}</Typography>
         </DialogTitle>
-        <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+        <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             <Box>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>Position Applied For</Typography>
-              <Typography variant="body1" sx={{ fontWeight: 700, color: '#00D4FF' }}>
+              <Typography variant="body1" sx={{ fontWeight: 700, color: '#d31920' }}>
                 {viewing?.jobId?.title || "Unknown Position"}
               </Typography>
             </Box>
             <Box>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>Email Address</Typography>
               <Typography variant="body1">
-                <Link href={`mailto:${viewing?.email}`} underline="hover" sx={{ color: '#00D4FF', '&:hover': { color: '#00B8DE' } }}>{viewing?.email}</Link>
+                <Link href={`mailto:${viewing?.email}`} underline="hover" sx={{ color: '#d31920', '&:hover': { color: '#ae1017' } }}>{viewing?.email}</Link>
               </Typography>
             </Box>
             {viewing?.phone && (
@@ -169,12 +169,12 @@ export default function ViewApplications() {
                 size="small"
                 startIcon={<LaunchIcon />}
                 sx={{ 
-                  backgroundColor: '#00D4FF', 
-                  color: '#080B12', 
+                  backgroundColor: '#d31920', 
+                  color: '#ffffff', 
                   fontWeight: 700, 
                   px: 2.5,
                   py: 1,
-                  '&:hover': { backgroundColor: '#00B8DE' } 
+                  '&:hover': { backgroundColor: '#ae1017' } 
                 }}
               >
                 View Resume / CV
@@ -185,9 +185,9 @@ export default function ViewApplications() {
                 <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>Cover Letter / Message</Typography>
                 <Typography variant="body2" sx={{ 
                   p: 2.5, 
-                  bgcolor: '#0D1117', 
+                  bgcolor: '#f7f6f3', 
                   borderRadius: 2, 
-                  border: '1px solid #1F2937', 
+                  border: '1px solid #dedfdd', 
                   whiteSpace: 'pre-wrap', 
                   wordBreak: 'break-all',
                   color: 'text.primary',
@@ -199,8 +199,8 @@ export default function ViewApplications() {
             )}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-          <Button onClick={() => setViewing(null)} sx={{ color: '#6B7280' }}>Close</Button>
+        <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+          <Button onClick={() => setViewing(null)} sx={{ color: '#606773' }}>Close</Button>
           <Button 
             variant="outlined" 
             color="error" 
@@ -208,11 +208,11 @@ export default function ViewApplications() {
             disabled={deletingId === viewing?._id}
             onClick={() => handleDelete(viewing?._id)}
             sx={{ 
-              borderColor: '#FF2D2D', 
-              color: '#FF2D2D', 
+              borderColor: '#c51e25', 
+              color: '#c51e25', 
               '&:hover': { 
-                borderColor: '#E02424', 
-                backgroundColor: 'rgba(255, 45, 45, 0.05)' 
+                borderColor: '#a81118', 
+                backgroundColor: 'rgba(197, 30, 37, 0.05)' 
               } 
             }}
           >

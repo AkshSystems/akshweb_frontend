@@ -7,8 +7,10 @@ import {
 } from "@mui/material";
 import { 
   Settings, PostAdd, Comment, Work, ContactMail, Logout, 
-  AccountCircle, AssignmentInd, MonitorHeart, Menu as MenuIcon
+  AccountCircle, AssignmentInd, MonitorHeart, Menu as MenuIcon, ArrowOutward, VerifiedUser, LockOutlined
 } from "@mui/icons-material";
+import logo from "../assets/logo-white1.png";
+import teamImage from "../assets/executive-team.webp";
 import { api } from "../services/api.js";
 import MonitoringDashboard from "./admin/MonitoringDashboard.jsx";
 import ManageServices from "./admin/ManageServices.jsx";
@@ -18,7 +20,7 @@ import ManageJobs from "./admin/ManageJobs.jsx";
 import ViewContacts from "./admin/ViewContacts.jsx";
 import ViewApplications from "./admin/ViewApplications.jsx";
 
-const drawerWidth = 220;
+const drawerWidth = 248;
 
 const NAV = [
   { key: "monitoring", label: "Monitoring", icon: <MonitorHeart /> },
@@ -40,167 +42,53 @@ const SECTION_TITLES = {
   applications: "Job Applications",
 };
 
+// Mirrors the public Premium Hybrid palette; the theme is only mounted under /admin.
 const theme = createTheme({
   palette: {
-    mode: 'dark',
-    primary: { main: "#00D4FF" },     // Cyan (active accents)
-    secondary: { main: "#FF2D2D" },   // Red (brand accents, hover states)
-    error: { main: "#FF2D2D" },       // Red for error states
-    success: { main: "#10B981" },     // Green (success states, badges)
-    warning: { main: "#F59E0B" },     // Amber (star ratings, warning states)
-    background: { 
-      default: "#080B12",             // Deepest dark background
-      paper: "#111827"                // Surface panels
-    },
-    divider: "#1F2937",               // Subtle border color
-    text: {
-      primary: "#F9FAFB",
-      secondary: "#6B7280",
-      disabled: "#374151"
-    }
+    mode: "light",
+    primary: { main: "#d31920", dark: "#ae1017", contrastText: "#ffffff" },
+    secondary: { main: "#171c24" },
+    error: { main: "#c51e25" }, success: { main: "#087449" }, warning: { main: "#985b05" },
+    background: { default: "#f7f6f3", paper: "#ffffff" },
+    divider: "#dedfdd",
+    text: { primary: "#171c24", secondary: "#606773" }
   },
   typography: {
-    fontFamily: '"Inter", "Poppins", sans-serif',
-    h5: { fontWeight: 700, fontSize: '24px', letterSpacing: '-0.02em', color: '#F9FAFB' },
-    h6: { fontWeight: 600, letterSpacing: '-0.01em', color: '#F9FAFB' },
-    body1: { fontSize: '1rem', fontWeight: 400, color: '#F9FAFB' },
-    body2: { fontSize: '0.875rem', fontWeight: 400, color: '#6B7280' },
+    fontFamily: "Inter, Arial, sans-serif",
+    h4: { fontWeight: 800, letterSpacing: "-0.045em", lineHeight: 1.13 },
+    h5: { fontWeight: 750, letterSpacing: "-0.035em" },
+    h6: { fontWeight: 700, letterSpacing: "-0.025em" },
+    body2: { fontSize: "0.875rem" }
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 8 },
   components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: {
-          backgroundColor: "#080B12",
-          color: "#F9FAFB",
-          fontFamily: '"Inter", sans-serif',
-        }
-      }
-    },
-    MuiPaper: {
-      styleOverrides: {
-        root: {
-          backgroundColor: "#111827",
-          border: '1px solid #1F2937',
-          borderRadius: 12,
-          backgroundImage: 'none',
-        }
-      }
-    },
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          borderColor: '#1F2937'
-        }
-      }
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          textTransform: 'none',
-          fontWeight: 500,
-          borderRadius: 8,
-          transition: 'all 0.15s ease-in-out',
-          '&:active': {
-            transform: 'scale(0.97)'
-          }
-        }
-      }
-    },
-    MuiIconButton: {
-      styleOverrides: {
-        root: {
-          transition: 'all 0.15s ease-in-out',
-          '&:active': {
-            transform: 'scale(0.95)'
-          }
-        }
-      }
-    },
-    MuiTableCell: {
-      styleOverrides: {
-        head: {
-          backgroundColor: "#0D1117",
-          color: "#6B7280",
-          fontSize: '11px',
-          fontWeight: 600,
-          textTransform: 'uppercase',
-          letterSpacing: '0.08em',
-          borderBottom: '1px solid #1F2937',
-          padding: '12px 16px'
-        },
-        body: {
-          color: "#F9FAFB",
-          borderBottom: '1px solid #1F2937',
-          fontSize: '13px',
-          padding: '14px 16px'
-        }
-      }
-    },
-    MuiTableRow: {
-      styleOverrides: {
-        root: {
-          '&:hover': {
-            backgroundColor: 'rgba(31, 41, 55, 0.4) !important'
-          }
-        }
-      }
-    },
-    MuiDialog: {
-      styleOverrides: {
-        paper: {
-          backgroundColor: "#111827",
-          border: '1px solid #1F2937',
-          borderRadius: 16,
-        }
-      }
-    },
-    MuiBackdrop: {
-      styleOverrides: {
-        root: {
-          backgroundColor: 'rgba(0, 0, 0, 0.7)',
-          backdropFilter: 'blur(8px)',
-        }
-      }
-    },
-    MuiTextField: {
-      styleOverrides: {
-        root: {
-          '& label.Mui-focused': {
-            color: '#00D4FF',
-          },
-          '& .MuiInput-underline:after': {
-            borderBottomColor: '#00D4FF',
-          },
-          '& .MuiOutlinedInput-root': {
-            backgroundColor: '#0D1117',
-            '& fieldset': {
-              borderColor: '#1F2937',
-            },
-            '&:hover fieldset': {
-              borderColor: '#374151',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: '#00D4FF',
-            },
-          },
-          '& .MuiFilledInput-root': {
-            backgroundColor: '#0D1117',
-            '&:before': {
-              borderBottomColor: '#1F2937',
-            },
-            '&:after': {
-              borderBottomColor: '#00D4FF',
-            },
-            '&:hover:not(.Mui-disabled):before': {
-              borderBottomColor: '#374151',
-            }
-          }
-        }
-      }
-    }
+    MuiCssBaseline: { styleOverrides: {
+      body: { backgroundColor: "#f7f6f3", color: "#171c24", fontFamily: "Inter, Arial, sans-serif" },
+      "h1,h2,h3,h4": { color: "inherit", fontFamily: "Inter, Arial, sans-serif" },
+      ".MuiInputBase-input:focus": { boxShadow: "none" },
+      "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible": { outline: "3px solid #e14347", outlineOffset: 3 },
+      "@media (prefers-reduced-motion: reduce)": { "*,*::before,*::after": { animationDuration: "0.01ms !important", transitionDuration: "0.01ms !important", scrollBehavior: "auto !important" } }
+    } },
+    MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+    MuiButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 700, borderRadius: 7, minHeight: 40 }, contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } } } },
+    MuiTableCell: { styleOverrides: {
+      head: { backgroundColor: "#f7f6f3", color: "#606773", fontSize: 12, fontWeight: 700, letterSpacing: ".025em", padding: "13px 16px" },
+      body: { color: "#171c24", fontSize: 13, padding: "14px 16px" }
+    } },
+    MuiTableRow: { styleOverrides: { root: { "&:hover": { backgroundColor: "#faf9f7" } } } },
+    MuiDialog: { styleOverrides: { paper: { border: "1px solid #dedfdd", borderRadius: 12, backgroundImage: "none" } } },
+    MuiBackdrop: { styleOverrides: { root: { backgroundColor: "rgba(20,24,32,.56)" } } },
+    MuiOutlinedInput: { styleOverrides: { root: { backgroundColor: "#fff" } } },
+    MuiFilledInput: { styleOverrides: { root: { backgroundColor: "#f7f6f3", "&:hover": { backgroundColor: "#f1efeb" }, "&.Mui-focused": { backgroundColor: "#f7f6f3" } } } },
   }
 });
+
+function AdminBrand() {
+  return <Box component="a" href="/" aria-label="AKSH Systems home" sx={{display:"inline-flex", alignItems:"center", gap:1, flexShrink:0, color:"text.primary", textDecoration:"none", fontWeight:800, letterSpacing:"-.03em", fontSize:{xs:15,sm:18}, whiteSpace:"nowrap"}}>
+    <Box component="img" src={logo} alt="" width={36} height={36} sx={{objectFit:"contain",width:{xs:30,sm:36},height:{xs:30,sm:36}}}/>
+    <span><Box component="strong" sx={{color:"primary.main"}}>AKSH</Box> SYSTEMS</span>
+  </Box>;
+}
 
 function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -225,44 +113,43 @@ function LoginScreen({ onLogin }) {
   }
 
   return (
-    <Box sx={{ 
-      minHeight: '100dvh',
-      width: '100%',
-      py: { xs: 3, sm: 5 }, 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center',
-      background: 'radial-gradient(circle at center, #1e1b4b 0%, #080B12 70%)',
-      position: 'relative',
-      overflow: 'visible'
-    }}>
-      <Container maxWidth="xs" sx={{ position: 'relative', zIndex: 1 }}>
-        <Paper elevation={0} sx={{ p: { xs: 3, sm: 5 }, width: '100%', textAlign: 'center', backgroundColor: '#111827', border: '1px solid #1F2937' }}>
-          <Box sx={{ mb: 4 }}>
-            <Typography variant="h5" sx={{ mb: 1, fontWeight: 950 }}>AKSH <span style={{ color: '#00D4FF' }}>SYSTEMS</span></Typography>
-            <Typography variant="body2" sx={{ color: '#6B7280', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '0.1em' }}>Management Console</Typography>
+    <Box sx={{minHeight:"100dvh",bgcolor:"background.default",display:"flex",flexDirection:"column"}}>
+      <Box component="header" sx={{bgcolor:"background.paper",borderBottom:1,borderColor:"divider"}}>
+        <Container maxWidth="lg" sx={{minHeight:72,display:"flex",alignItems:"center",justifyContent:"space-between",gap:1}}>
+          <AdminBrand/>
+          <Button component="a" href="/" color="secondary" endIcon={<ArrowOutward/>} sx={{fontSize:{xs:12,sm:14}}}>Public website</Button>
+        </Container>
+      </Box>
+      <Container maxWidth="lg" sx={{flex:1,display:"grid",alignItems:"center",py:{xs:3,sm:5,md:7}}}>
+        <Box sx={{display:"grid",gridTemplateColumns:{xs:"minmax(0,1fr)",md:"minmax(0,1.05fr) minmax(0,.95fr)"},gap:{xs:2,md:3},alignItems:"stretch"}}>
+          <Box sx={{display:{xs:"none",md:"flex"},flexDirection:"column",justifyContent:"space-between",bgcolor:"#141820",color:"white",borderRadius:2,overflow:"hidden",minWidth:0}}>
+            <Box sx={{p:{md:4,lg:5}}}>
+              <Typography variant="overline" sx={{color:"#ff918e",fontWeight:750,letterSpacing:".1em"}}>AKSH SYSTEMS</Typography>
+              <Typography component="h2" variant="h4" sx={{color:"white",mt:1,fontSize:{md:"2.5rem",lg:"3.1rem"}}}>Manage with confidence.</Typography>
+              <Typography sx={{color:"#d4d7dc",mt:2,maxWidth:380}}>Access website content, enquiries and system monitoring from one secure workspace.</Typography>
+            </Box>
+            <Box component="img" src={teamImage} alt="" sx={{width:"100%",height:{md:260,lg:300},objectFit:"cover",objectPosition:"center 45%",display:"block"}}/>
           </Box>
-          {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
-          <Box component="form" method="post" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            <TextField 
-              fullWidth label="Admin Email" type="email" autoComplete="username" required 
-              variant="filled"
-              value={email} onChange={e => setEmail(e.target.value)}
-            />
-            <TextField 
-              fullWidth label="Secret Key" type="password" autoComplete="current-password" required 
-              variant="filled"
-              value={password} onChange={e => setPassword(e.target.value)}
-            />
-            <TextField fullWidth label="Authenticator code" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputProps={{inputMode:"numeric",maxLength:6,pattern:"[0-9]{6}",autoComplete:"one-time-code"}} helperText="Enter the 6-digit code from your authenticator app." variant="filled"/>
-            <Button 
-              fullWidth variant="contained" type="submit" size="large" 
-              disabled={loading || otp.length !== 6} sx={{ mt: 2, height: 50, fontSize: '0.9rem', backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}
-            >
-              {loading ? <CircularProgress size={24} color="inherit" /> : "Access Dashboard"}
-            </Button>
-          </Box>
-        </Paper>
+          <Paper elevation={0} sx={{p:{xs:2.5,sm:4,lg:5},border:1,borderColor:"divider",borderRadius:2,width:"100%",maxWidth:{xs:520,md:"none"},mx:"auto",display:"flex",flexDirection:"column",justifyContent:"center"}}>
+            <Box sx={{display:"flex",alignItems:"center",gap:1,color:"primary.main",mb:2}}>
+              <LockOutlined fontSize="small"/><Typography variant="overline" sx={{letterSpacing:".08em",fontWeight:750}}>Administrator access</Typography>
+            </Box>
+            <Typography component="h1" variant="h4" sx={{fontSize:{xs:"1.9rem",sm:"2.35rem"},mb:1}}>Sign in</Typography>
+            <Typography color="text.secondary" variant="body2" sx={{mb:3}}>Use your administrator credentials and authenticator code.</Typography>
+            {error && <Alert severity="error" sx={{mb:2}}>{error}</Alert>}
+            <Box component="form" method="post" onSubmit={handleSubmit} sx={{display:"flex",flexDirection:"column",gap:2.25}}>
+              <TextField fullWidth label="Admin Email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/>
+              <TextField fullWidth label="Password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/>
+              <TextField fullWidth label="Authenticator code" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputProps={{inputMode:"numeric",maxLength:6,pattern:"[0-9]{6}",autoComplete:"one-time-code"}} helperText="Enter the 6-digit code from your authenticator app."/>
+              <Button fullWidth variant="contained" type="submit" size="large" disabled={loading || otp.length!==6} sx={{minHeight:50,mt:1}}>
+                {loading ? <CircularProgress size={24} color="inherit"/> : "Access Dashboard"}
+              </Button>
+            </Box>
+            <Box sx={{display:"flex",alignItems:"center",gap:1,mt:3,pt:2,borderTop:1,borderColor:"divider",color:"text.secondary"}}>
+              <VerifiedUser fontSize="small" sx={{color:"success.main"}}/><Typography variant="caption">Two-factor authentication required</Typography>
+            </Box>
+          </Paper>
+        </Box>
       </Container>
     </Box>
   );
@@ -294,28 +181,28 @@ export default function AdminDashboardPage() {
     try{await api.post("/auth/logout");setMenuOpen(false);setAdmin(null);}
     catch(error){if(error.response?.status===401)setAdmin(null);else setLogoutError("Sign-out could not be confirmed. Please try again.");}
   }
-  if(checking)return <p role="status">Checking session…</p>;
+  if(checking)return <ThemeProvider theme={theme}><CssBaseline/><Box role="status" sx={{minHeight:"100dvh",display:"grid",placeItems:"center",bgcolor:"background.default",color:"text.secondary"}}>Checking session…</Box></ThemeProvider>;
   if(!admin)return <ThemeProvider theme={theme}><CssBaseline/><LoginScreen onLogin={setAdmin}/></ThemeProvider>;
 
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Box sx={{ display: 'flex', bgcolor: 'background.default', minHeight: '100vh' }}>
-        <AppBar position="fixed" sx={{ zIndex: (theme) => compact ? theme.zIndex.appBar : theme.zIndex.drawer + 1, backgroundColor: '#0D1117', color: 'text.primary', boxShadow: 'none', borderBottom: '1px solid #1F2937' }}>
-          <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: '56px !important', height: 56, px: { xs: 1, sm: 2 } }}>
+        <AppBar position="fixed" sx={{ zIndex: (theme) => compact ? theme.zIndex.appBar : theme.zIndex.drawer + 1, backgroundColor: '#ffffff', color: 'text.primary', boxShadow: 'none', borderBottom: '1px solid #dedfdd' }}>
+          <Toolbar sx={{ justifyContent: 'space-between', gap: 1, minHeight: '68px !important', height: 68, px: { xs: 1, sm: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, gap: 0.5 }}>
               {compact && <IconButton aria-label="Open admin navigation" aria-expanded={menuOpen} color="inherit" onClick={() => setMenuOpen(true)}><MenuIcon /></IconButton>}
-              <Typography variant="h6" noWrap component="div" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, color: 'white', fontWeight: 800, letterSpacing: '-0.5px', display: 'flex', alignItems: 'center' }}>
-              AKSH <span style={{ color: '#FF2D2D', marginLeft: '4px' }}>SYSTEMS</span> <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' }, fontWeight: 400, fontSize: '0.7rem', color: '#9CA3AF', ml: 1, px: 0.75, py: 0.25, bgcolor: '#1F2937', borderRadius: 1 }}>CPANEL</Box>
-              </Typography>
+              <AdminBrand/>
+              <Typography variant="caption" sx={{display:{xs:"none",md:"block"},ml:2,pl:2,borderLeft:1,borderColor:"divider",color:"text.secondary",fontWeight:600}}>Administration</Typography>
             </Box>
             {admin && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: {xs:1,sm:2} }}>
+                <Button component="a" href="/" color="secondary" endIcon={<ArrowOutward/>} sx={{display:{xs:'none',md:'inline-flex'}}}>Public website</Button>
                 <Box sx={{ textAlign: 'right', display: { xs: 'none', sm: 'block' }, minWidth: 0 }}>
-                  <Typography variant="caption" display="block" sx={{ color: '#6B7280', fontWeight: 500 }}>Authenticated as</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 700, color: '#F9FAFB' }}>{admin.name}</Typography>
+                  <Typography variant="caption" display="block" sx={{ color: '#606773', fontWeight: 500 }}>Administrator</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 700, color: '#171c24' }}>{admin.name}</Typography>
                 </Box>
-                <Avatar sx={{ width: 36, height: 36, bgcolor: '#00D4FF', color: '#080B12', fontWeight: 700 }}>
+                <Avatar sx={{ width: 36, height: 36, bgcolor: '#d31920', color: '#ffffff', fontWeight: 700 }}>
                   {admin.name?.charAt(0) || <AccountCircle />}
                 </Avatar>
               </Box>
@@ -334,21 +221,24 @@ export default function AdminDashboardPage() {
             ['& .MuiDrawer-paper']: { 
               width: drawerWidth, 
               boxSizing: 'border-box', 
-              borderRight: '1px solid #1F2937',
-              backgroundColor: '#0D1117',
+              borderRight: '1px solid #dedfdd',
+              backgroundColor: '#ffffff',
               backgroundImage: 'none'
             },
           }}
         >
-          {!compact && <Toolbar sx={{ minHeight: '56px !important' }} />}
-          <Box sx={{ overflow: 'auto', mt: 3, display: 'flex', flexDirection: 'column', height: compact ? '100%' : 'calc(100% - 56px)' }}>
-            <List sx={{ px: 1, flexGrow: 1 }}>
+          {!compact && <Toolbar sx={{ minHeight: '68px !important' }} />}
+          <Box sx={{ overflow: 'auto', mt: 3, display: 'flex', flexDirection: 'column', height: compact ? '100%' : 'calc(100% - 68px)' }}>
+            <Box component="nav" aria-label="Admin navigation" sx={{px:1.5,flexGrow:1}}>
+              <Typography variant="overline" sx={{px:2,display:"block",mb:1,color:"text.secondary",fontWeight:700,letterSpacing:".1em"}}>Workspace</Typography>
+              <List disablePadding>
               {NAV.map((item) => {
                 const isActive = section === item.key;
                 return (
                   <ListItem key={item.key} disablePadding sx={{ mb: 0.5 }}>
                     <ListItemButton 
                       selected={isActive}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={() => { setSection(item.key); setMenuOpen(false); }}
                       sx={{ 
                         borderRadius: '8px',
@@ -357,17 +247,17 @@ export default function AdminDashboardPage() {
                         borderLeft: '3px solid transparent',
                         transition: 'all 0.15s ease',
                         ...(isActive ? {
-                          borderLeftColor: '#00D4FF',
-                          bgcolor: 'rgba(0, 212, 255, 0.08) !important', 
-                          color: '#00D4FF',
-                          '& .MuiListItemIcon-root': { color: '#00D4FF' }
+                          borderLeftColor: '#d31920',
+                          bgcolor: 'rgba(211, 25, 32, 0.08) !important', 
+                          color: '#d31920',
+                          '& .MuiListItemIcon-root': { color: '#d31920' }
                         } : {
-                          color: '#6B7280',
-                          '& .MuiListItemIcon-root': { color: '#6B7280' },
+                          color: '#606773',
+                          '& .MuiListItemIcon-root': { color: '#606773' },
                           '&:hover': { 
-                            bgcolor: 'rgba(255, 45, 45, 0.04)',
-                            color: '#FF2D2D',
-                            '& .MuiListItemIcon-root': { color: '#FF2D2D' }
+                            bgcolor: 'rgba(197, 30, 37, 0.04)',
+                            color: '#c51e25',
+                            '& .MuiListItemIcon-root': { color: '#c51e25' }
                           }
                         })
                       }}
@@ -378,9 +268,10 @@ export default function AdminDashboardPage() {
                   </ListItem>
                 );
               })}
-            </List>
+              </List>
+            </Box>
             {logoutError&&<Alert severity="error">{logoutError}</Alert>}
-            <Box sx={{ p: 2, borderTop: '1px solid #1F2937' }}>
+            <Box sx={{ p: 2, borderTop: '1px solid #dedfdd' }}>
               <Button 
                 fullWidth 
                 variant="text" 
@@ -388,7 +279,7 @@ export default function AdminDashboardPage() {
                 onClick={logout}
                 sx={{ 
                   borderRadius: 2, 
-                  color: '#6B7280', 
+                  color: '#606773', 
                   justifyContent: 'flex-start',
                   px: 2,
                   py: 1,
@@ -396,8 +287,8 @@ export default function AdminDashboardPage() {
                   fontSize: '14px',
                   fontWeight: 500,
                   '&:hover': { 
-                    color: '#FF2D2D',
-                    bgcolor: 'rgba(255, 45, 45, 0.04)'
+                    color: '#c51e25',
+                    bgcolor: 'rgba(197, 30, 37, 0.04)'
                   } 
                 }}
               >
@@ -407,27 +298,17 @@ export default function AdminDashboardPage() {
           </Box>
         </Drawer>
 
-        <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: compact ? '100%' : `calc(100% - ${drawerWidth}px)`, p: { xs: 1.5, sm: 3, md: 4 }, bgcolor: '#080B12', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-          <Toolbar sx={{ minHeight: '56px !important' }} />
+        <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: compact ? '100%' : `calc(100% - ${drawerWidth}px)`, p: { xs: 1.5, sm: 3, md: 4 }, bgcolor: 'background.default', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+          <Toolbar sx={{ minHeight: '68px !important' }} />
           <Container maxWidth="xl" disableGutters sx={{ minWidth: 0, p: 0, mt: 2, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ mb: { xs: 2, md: 4 }, display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
-              <Box sx={{ 
-                p: 1.25, 
-                borderRadius: '8px', 
-                bgcolor: 'rgba(0, 212, 255, 0.1)', 
-                color: '#00D4FF',
-                border: '1px solid rgba(0, 212, 255, 0.2)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}>
-                {NAV.find(n => n.key === section)?.icon}
+            <Box component="header" sx={{mb:3,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:2,bgcolor:"#141820",color:"white",borderRadius:2,p:{xs:2.5,sm:3.5},minWidth:0}}>
+              <Box sx={{minWidth:0}}>
+                <Typography variant="overline" sx={{display:"block",color:"#ff918e",fontWeight:750,letterSpacing:".1em",mb:.5}}>Administration</Typography>
+                <Typography component="h1" variant="h4" sx={{fontSize:{xs:"1.65rem",sm:"2.1rem",lg:"2.4rem"},color:"white",overflowWrap:"anywhere"}}>{SECTION_TITLES[section]}</Typography>
               </Box>
-              <Typography variant="h5" sx={{ fontFamily: '"Inter", sans-serif', fontWeight: 700, fontSize: { xs: '1.16rem', sm: '1.5rem' }, overflowWrap: 'anywhere' }}>
-                {SECTION_TITLES[section]}
-              </Typography>
+              <Box sx={{display:{xs:"none",sm:"grid"},placeItems:"center",width:48,height:48,bgcolor:"#282d36",color:"#ff918e",borderRadius:2}}>{NAV.find(n=>n.key===section)?.icon}</Box>
             </Box>
-            <Paper elevation={0} sx={{ p: 0, borderRadius: '12px', minWidth: 0, maxWidth: '100%', overflow: 'hidden', bgcolor: '#111827', border: '1px solid #1F2937', flexGrow: 1 }}>
+            <Paper elevation={0} sx={{ p: 0, borderRadius: '12px', minWidth: 0, maxWidth: '100%', overflow: 'hidden', bgcolor: section === 'monitoring' ? 'transparent' : 'background.paper', border: section === 'monitoring' ? 'none' : '1px solid #dedfdd', flexGrow: 1 }}>
               {section === "monitoring" && <MonitoringDashboard onSessionExpired={expireSession} />}
               {section === "services"     && <ManageServices />}
               {section === "blogs"        && <ManageBlogs />}

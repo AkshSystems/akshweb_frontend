@@ -93,7 +93,7 @@ export default function ManageServices() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #dedfdd' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Services ({items.length})</Typography>
         <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
           <Button 
@@ -102,11 +102,11 @@ export default function ManageServices() {
             variant="outlined" 
             size="small"
             sx={{ 
-              borderColor: '#00D4FF', 
-              color: '#00D4FF', 
+              borderColor: '#d31920', 
+              color: '#d31920', 
               '&:hover': { 
-                borderColor: '#00B8DE', 
-                backgroundColor: 'rgba(0, 212, 255, 0.05)' 
+                borderColor: '#ae1017', 
+                backgroundColor: 'rgba(211, 25, 32, 0.05)' 
               } 
             }}
           >
@@ -118,11 +118,11 @@ export default function ManageServices() {
             variant="contained" 
             size="small"
             sx={{ 
-              backgroundColor: '#00D4FF', 
-              color: '#080B12', 
+              backgroundColor: '#d31920', 
+              color: '#ffffff', 
               fontWeight: 700, 
               '&:hover': { 
-                backgroundColor: '#00B8DE' 
+                backgroundColor: '#ae1017' 
               } 
             }}
           >
@@ -131,7 +131,7 @@ export default function ManageServices() {
         </Stack>
       </Box>
 
-      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{error}</Alert>}
 
       <Box sx={{ p: { xs: 1.5, sm: 3 }, flexGrow: 1, overflow: 'auto' }}>
         {loading && items.length === 0 ? (
@@ -148,15 +148,15 @@ export default function ManageServices() {
                   display: 'flex', 
                   flexDirection: 'column', 
                   gap: 2,
-                  bgcolor: '#111827',
-                  border: '1px solid #1F2937',
+                  bgcolor: '#ffffff',
+                  border: '1px solid #dedfdd',
                   borderRadius: '16px',
                   position: 'relative',
                   overflow: 'hidden',
                   transition: 'all 0.2s ease-in-out',
                   '&:hover': {
-                    borderColor: 'rgba(0, 212, 255, 0.3)',
-                    boxShadow: '0 8px 30px rgba(0, 0, 0, 0.4)',
+                    borderColor: 'rgba(211, 25, 32, 0.3)',
+                    boxShadow: '0 8px 30px rgba(23, 28, 36, 0.08)',
                     transform: 'translateY(-2px)'
                   }
                 }}>
@@ -166,8 +166,8 @@ export default function ManageServices() {
                         width: 48, 
                         height: 48, 
                         borderRadius: '12px', 
-                        bgcolor: 'rgba(0, 212, 255, 0.08)', 
-                        border: '1px solid rgba(0, 212, 255, 0.15)',
+                        bgcolor: 'rgba(211, 25, 32, 0.08)', 
+                        border: '1px solid rgba(211, 25, 32, 0.15)',
                         display: 'flex', 
                         alignItems: 'center', 
                         justifyContent: 'center',
@@ -186,7 +186,7 @@ export default function ManageServices() {
                             size="small" 
                             sx={{ 
                               bgcolor: doc.isActive ? 'rgba(16, 185, 129, 0.1)' : 'rgba(107, 114, 128, 0.1)', 
-                              color: doc.isActive ? '#10B981' : '#6B7280', 
+                              color: doc.isActive ? '#087449' : '#606773', 
                               border: doc.isActive ? '1px solid rgba(16, 185, 129, 0.2)' : '1px solid rgba(107, 114, 128, 0.2)',
                               fontWeight: 600,
                               fontSize: '0.7rem',
@@ -198,12 +198,12 @@ export default function ManageServices() {
                     </Box>
                     <Stack direction="row" spacing={0.5}>
                       <Tooltip title="Edit">
-                        <IconButton onClick={() => handleOpen(doc)} size="small" sx={{ color: '#00D4FF', '&:hover': { bgcolor: 'rgba(0, 212, 255, 0.08)' } }}>
+                        <IconButton onClick={() => handleOpen(doc)} size="small" sx={{ color: '#d31920', '&:hover': { bgcolor: 'rgba(211, 25, 32, 0.08)' } }}>
                           <EditIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Delete">
-                        <IconButton onClick={() => setDelTarget(doc)} size="small" sx={{ color: '#FF2D2D', '&:hover': { bgcolor: 'rgba(255, 45, 45, 0.08)' } }}>
+                        <IconButton onClick={() => setDelTarget(doc)} size="small" sx={{ color: '#c51e25', '&:hover': { bgcolor: 'rgba(197, 30, 37, 0.08)' } }}>
                           <DeleteIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
@@ -224,7 +224,7 @@ export default function ManageServices() {
                     {doc.summary || doc.description || "No summary provided."}
                   </Typography>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #1F2937', pt: 2, mt: 'auto' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #dedfdd', pt: 2, mt: 'auto' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.75rem' }}>Status:</Typography>
                       <Switch 
@@ -249,12 +249,12 @@ export default function ManageServices() {
       {/* Add/Edit Dialog */}
       <Dialog open={!!modal} onClose={() => setModal(null)} fullWidth maxWidth="sm">
         <form method="post" onSubmit={handleSubmit}>
-          <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
+          <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>
             {modal === "add" ? "New Service" : "Edit Service"}
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+          <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
-              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{saveErr}</Alert>}
+              {saveErr && <Alert severity="error" sx={{ borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{saveErr}</Alert>}
               <TextField 
                 fullWidth label="Title" required variant="filled"
                 value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} 
@@ -283,9 +283,9 @@ export default function ManageServices() {
               />
             </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-            <Button onClick={() => setModal(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}>
+          <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+            <Button onClick={() => setModal(null)} sx={{ color: '#606773' }}>Cancel</Button>
+            <Button type="submit" variant="contained" disabled={saving} sx={{ backgroundColor: '#d31920', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#ae1017' } }}>
               {saving ? <CircularProgress size={20} color="inherit" /> : "Save Changes"}
             </Button>
           </DialogActions>
@@ -294,15 +294,15 @@ export default function ManageServices() {
 
       {/* Delete Confirmation */}
       <Dialog open={!!delTarget} onClose={() => setDelTarget(null)}>
-        <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>Confirm Delete</DialogTitle>
-        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#111827' }}>
+        <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>Confirm Delete</DialogTitle>
+        <DialogContent sx={{ p: 3, pt: 4, bgcolor: '#ffffff' }}>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Are you sure you want to delete <strong>{delTarget?.title}</strong>? This action cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-          <Button onClick={() => setDelTarget(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#FF2D2D', color: '#white', fontWeight: 700, '&:hover': { backgroundColor: '#E02424' } }}>Delete</Button>
+        <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+          <Button onClick={() => setDelTarget(null)} sx={{ color: '#606773' }}>Cancel</Button>
+          <Button onClick={handleDelete} color="error" variant="contained" sx={{ backgroundColor: '#c51e25', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#a81118' } }}>Delete</Button>
         </DialogActions>
       </Dialog>
     </Box>
