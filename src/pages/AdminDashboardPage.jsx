@@ -7,10 +7,9 @@ import {
 } from "@mui/material";
 import { 
   Settings, PostAdd, Comment, Work, ContactMail, Logout, 
-  AccountCircle, AssignmentInd, MonitorHeart, Menu as MenuIcon, ArrowOutward, VerifiedUser, LockOutlined
+  AccountCircle, AssignmentInd, MonitorHeart, Menu as MenuIcon, ArrowOutward, VerifiedUser, LockOutlined, ShieldOutlined, StorageOutlined, KeyOutlined
 } from "@mui/icons-material";
 import logo from "../assets/logo-white1.png";
-import teamImage from "../assets/executive-team.webp";
 import { api } from "../services/api.js";
 import MonitoringDashboard from "./admin/MonitoringDashboard.jsx";
 import ManageServices from "./admin/ManageServices.jsx";
@@ -90,6 +89,82 @@ function AdminBrand() {
   </Box>;
 }
 
+// Decorative, local-only visual: no telemetry, external assets or animation libraries.
+function SecureEnterprisePanel() {
+  const nodes = [
+    { icon: <KeyOutlined/>, position: {left:"50%", top:"7%"} },
+    { icon: <StorageOutlined/>, position: {left:"9%", top:"50%"} },
+    { icon: <MonitorHeart/>, position: {left:"91%", top:"50%"} },
+    { icon: <VerifiedUser/>, position: {left:"50%", top:"93%"} },
+  ];
+  return (
+    <Box sx={{
+      display:{xs:"none",md:"flex"},flexDirection:"column",justifyContent:"space-between",
+      bgcolor:"#141820",color:"white",borderRadius:2,overflow:"hidden",minWidth:0,
+      position:"relative",isolation:"isolate",border:"1px solid #35353d",
+      backgroundImage:"radial-gradient(ellipse at 50% 70%, #361c29 0%, #1c1c26 42%, #141820 76%)",
+    }}>
+      <Box sx={{p:{md:4,lg:5},pb:{md:1,lg:1},position:"relative",zIndex:1}}>
+        <Typography variant="overline" sx={{display:"flex",alignItems:"center",gap:1,color:"#ff918e",fontWeight:750,letterSpacing:".1em"}}>
+          <Box component="span" sx={{width:7,height:7,borderRadius:"50%",bgcolor:"#ff7775",boxShadow:"0 0 14px #f85456"}}/> Secure workspace
+        </Typography>
+        <Typography component="h2" variant="h4" sx={{color:"white",mt:1,fontSize:{md:"2.45rem",lg:"3.05rem"}}}>Control with confidence.</Typography>
+        <Typography sx={{color:"#d4d7dc",mt:2,maxWidth:380,lineHeight:1.7}}>Manage website content, enquiries and system monitoring with protected administrator access.</Typography>
+      </Box>
+      <Box aria-hidden="true" data-testid="admin-security-visual" sx={{
+        flex:1,minHeight:{md:260,lg:310},display:"grid",placeItems:"center",
+        position:"relative",mt:2,overflow:"hidden",
+        backgroundImage:"linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px)",
+        backgroundSize:"28px 28px",
+        maskImage:"linear-gradient(transparent, #000 16%, #000 90%, transparent)"
+      }}>
+        <Box sx={{
+          width:{md:"min(84%, 270px)",lg:"min(78%, 310px)"},aspectRatio:"1",position:"relative",
+          display:"grid",placeItems:"center",
+          "@keyframes akshSecurityReveal":{from:{opacity:.25,transform:"scale(.94)"},to:{opacity:1,transform:"scale(1)"}},
+          animation:"akshSecurityReveal 1.8s ease-out both",
+          "@media (prefers-reduced-motion: reduce)":{animation:"none"}
+        }}>
+          {[{inset:"0%",border:"1px solid #e8505629"},{inset:"8%",border:"1px dashed #f36e6b70"},{inset:"19%",border:"1px solid #ef636940"},{inset:"32%",border:"1px solid #e8595a55"}].map(ring=>
+            <Box key={ring.inset} sx={{position:"absolute",inset:ring.inset,border:ring.border,borderRadius:"50%"}}/>
+          )}
+          <Box sx={{position:"absolute",width:"100%",height:"1px",background:"linear-gradient(90deg,transparent,#e25a5d70,transparent)"}}/>
+          <Box sx={{position:"absolute",height:"100%",width:"1px",background:"linear-gradient(transparent,#e25a5d70,transparent)"}}/>
+          <Box sx={{
+            position:"absolute",inset:"8%",borderRadius:"50%",
+            background:"conic-gradient(from 220deg, transparent 0deg, transparent 292deg, #e84a4e0b 315deg, #ed51543b 356deg, transparent 360deg)",
+            "@keyframes akshSecuritySweep":{from:{transform:"rotate(0deg)",opacity:.8},to:{transform:"rotate(225deg)",opacity:.5}},
+            animation:"akshSecuritySweep 3.5s ease-out both",
+            "@media (prefers-reduced-motion: reduce)":{animation:"none"}
+          }}/>
+          {nodes.map(({icon,position},index)=><Box key={index} sx={{
+            position:"absolute",...position,transform:"translate(-50%, -50%)",width:40,height:40,
+            display:"grid",placeItems:"center",borderRadius:1.5,border:"1px solid #ef76766b",
+            color:"#ff9e9b",bgcolor:"#1c222c",boxShadow:"0 0 16px #ff4e4718",
+            "& .MuiSvgIcon-root":{fontSize:22}
+          }}>{icon}</Box>)}
+          <Box sx={{
+            width:"42%",aspectRatio:"1",position:"relative",display:"grid",placeItems:"center",
+            borderRadius:"28%",border:"1px solid #f278787d",color:"#ff8582",
+            background:"linear-gradient(145deg,#3f2229,#25222d)",
+            boxShadow:"0 0 44px #e93a3e32, inset 0 0 28px #e63d4020"
+          }}>
+            <ShieldOutlined sx={{fontSize:"clamp(68px,7vw,100px)"}}/>
+            <LockOutlined sx={{position:"absolute",fontSize:"clamp(22px,2.5vw,32px)",color:"#fff2f1",mt:-.7}}/>
+          </Box>
+        </Box>
+      </Box>
+      <Box sx={{px:{md:4,lg:5},pb:{md:3,lg:4},pt:2,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:1}}>
+        <Box sx={{display:"flex",gap:1,alignItems:"center",color:"#d4d7dc"}}>
+          <LockOutlined sx={{fontSize:17,color:"#ff918e"}}/>
+          <Typography variant="caption" sx={{fontWeight:600}}>Two-factor authentication</Typography>
+        </Box>
+        <Typography variant="caption" sx={{color:"#adb3bd"}}>AKSH Systems</Typography>
+      </Box>
+    </Box>
+  );
+}
+
 function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -122,14 +197,7 @@ function LoginScreen({ onLogin }) {
       </Box>
       <Container maxWidth="lg" sx={{flex:1,display:"grid",alignItems:"center",py:{xs:3,sm:5,md:7}}}>
         <Box sx={{display:"grid",gridTemplateColumns:{xs:"minmax(0,1fr)",md:"minmax(0,1.05fr) minmax(0,.95fr)"},gap:{xs:2,md:3},alignItems:"stretch"}}>
-          <Box sx={{display:{xs:"none",md:"flex"},flexDirection:"column",justifyContent:"space-between",bgcolor:"#141820",color:"white",borderRadius:2,overflow:"hidden",minWidth:0}}>
-            <Box sx={{p:{md:4,lg:5}}}>
-              <Typography variant="overline" sx={{color:"#ff918e",fontWeight:750,letterSpacing:".1em"}}>AKSH SYSTEMS</Typography>
-              <Typography component="h2" variant="h4" sx={{color:"white",mt:1,fontSize:{md:"2.5rem",lg:"3.1rem"}}}>Manage with confidence.</Typography>
-              <Typography sx={{color:"#d4d7dc",mt:2,maxWidth:380}}>Access website content, enquiries and system monitoring from one secure workspace.</Typography>
-            </Box>
-            <Box component="img" src={teamImage} alt="" sx={{width:"100%",height:{md:260,lg:300},objectFit:"cover",objectPosition:"center 45%",display:"block"}}/>
-          </Box>
+          <SecureEnterprisePanel/>
           <Paper elevation={0} sx={{p:{xs:2.5,sm:4,lg:5},border:1,borderColor:"divider",borderRadius:2,width:"100%",maxWidth:{xs:520,md:"none"},mx:"auto",display:"flex",flexDirection:"column",justifyContent:"center"}}>
             <Box sx={{display:"flex",alignItems:"center",gap:1,color:"primary.main",mb:2}}>
               <LockOutlined fontSize="small"/><Typography variant="overline" sx={{letterSpacing:".08em",fontWeight:750}}>Administrator access</Typography>

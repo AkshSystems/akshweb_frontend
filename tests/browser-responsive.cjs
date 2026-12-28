@@ -212,6 +212,11 @@ async function checkViewport(browser, width, height) {
     await page.waitForURL("**/admin");
     await page.getByRole("button", { name: "Access Dashboard" }).waitFor();
     await page.getByRole("heading", {name:"Sign in",exact:true}).waitFor();
+    const securityVisual=page.getByTestId("admin-security-visual");
+    assert.equal(await securityVisual.count(),1);
+    assert.equal(await securityVisual.isVisible(),width>=900,"Decorative panel follows admin layout breakpoint");
+    assert.equal(await securityVisual.getAttribute("aria-hidden"),"true");
+    if(width>=900) assert.equal(await securityVisual.locator("div").first().evaluate(el=>getComputedStyle(el).animationName),"none","Reduced-motion preference disables the decorative animation");
     await overflow(width+" admin sign-in");
     const adminPolicy=await page.evaluate(()=>performance.getEntriesByType("navigation")[0].name);
     assert.ok(adminPolicy.endsWith("/admin"),"Admin needs a new document for its scoped CSP");
