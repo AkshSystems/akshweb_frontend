@@ -2,7 +2,7 @@ import { renderPath } from "../dist-ssr/render.js";
 import { readFile,writeFile,mkdir } from "node:fs/promises";
 import { resolve,dirname } from "node:path";
 import { execFileSync } from "node:child_process";
-import { STATIC_PATHS,SITE,staticMeta,excluded,pendingMeta } from "../src/seo/metadata.js";
+import { STATIC_PATHS,SITE,SEARCH_SITE_NAME,staticMeta,excluded,pendingMeta } from "../src/seo/metadata.js";
 const esc = v=>String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const tag=(attr,key,value)=>value==null?"":`<meta ${attr}="${key}" content="${esc(value)}"/>`;
 function head(data) {
@@ -10,7 +10,7 @@ function head(data) {
   return [
     `<title>${esc(data.title)}</title>`,m("description",data.description),m("robots",data.robots),
     data.canonical?`<link rel="canonical" href="${esc(data.canonical)}"/>`:"",
-    p("og:type",data.type),p("og:title",data.title),p("og:description",data.description),p("og:url",data.canonical),p("og:image",data.image),p("og:site_name","AKSH Systems"),
+    p("og:type",data.type),p("og:title",data.title),p("og:description",data.description),p("og:url",data.canonical),p("og:image",data.image),p("og:site_name",SEARCH_SITE_NAME),
     m("twitter:card","summary_large_image"),m("twitter:title",data.title),m("twitter:description",data.description),m("twitter:image",data.image),
     data.schema?`<script id="aksh-schema" type="application/ld+json">${JSON.stringify(data.schema).replace(/</g,"\\u003c")}</script>`:"",
   ].join("\n    ");
