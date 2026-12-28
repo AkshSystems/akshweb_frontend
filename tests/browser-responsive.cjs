@@ -211,15 +211,33 @@ async function checkViewport(browser, width, height) {
     await page.getByRole("link",{name:"Admin access"}).click();
     await page.waitForURL("**/admin");
     await page.getByRole("button", { name: "Access Dashboard" }).waitFor();
+    await page.getByRole("heading", {name:"Sign in",exact:true}).waitFor();
+    const securityVisual=page.getByTestId("admin-security-visual");
+    assert.equal(await securityVisual.count(),1);
+    assert.equal(await securityVisual.isVisible(),width>=900,"Decorative panel follows admin layout breakpoint");
+    assert.equal(await securityVisual.getAttribute("aria-hidden"),"true");
+    if(width>=900) assert.equal(await securityVisual.locator("div").first().evaluate(el=>getComputedStyle(el).animationName),"none","Reduced-motion preference disables the decorative animation");
+    await overflow(width+" admin sign-in");
     const adminPolicy=await page.evaluate(()=>performance.getEntriesByType("navigation")[0].name);
     assert.ok(adminPolicy.endsWith("/admin"),"Admin needs a new document for its scoped CSP");
     await page.getByLabel("Admin Email").fill("qa@example.com");
-    await page.getByLabel("Secret Key").fill("fixture-only");
+    await page.getByLabel("Password").fill("fixture-only");
     assert.equal(await page.getByRole("button", { name: "Access Dashboard" }).isDisabled(),true);
     await page.getByLabel("Authenticator code").fill("123456");
+    const accessButton=page.getByRole("button",{name:"Access Dashboard"});
+    await accessButton.locator("xpath=self::button[not(@disabled)]").waitFor();
+    // The disabled style may persist for a frame while React/MUI updates.
+    let accessColor;
+    for(let attempt=0;attempt<40;attempt++) {
+      accessColor=await accessButton.evaluate(el=>getComputedStyle(el).backgroundColor);
+      if(accessColor==="rgb(211, 25, 32)")break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.equal(accessColor,"rgb(211, 25, 32)");
     await page.getByRole("button", { name: "Access Dashboard" }).click();
     await page.getByText("Monitoring Dashboard", { exact: true }).first().waitFor();
     await page.getByText("Successful sign-in", {exact:true}).waitFor();
+    assert.equal(await page.getByRole("heading",{name:"Monitoring Dashboard",exact:true}).count(),1);
     await page.getByRole("button",{name:"Refresh now"}).click();
     await overflow(width + " admin monitoring");
     const adminMenu = page.getByRole("button", { name: "Open admin navigation" });
@@ -228,6 +246,14 @@ async function checkViewport(browser, width, height) {
       await page.getByRole("button", { name: label, exact: true }).click();
       await page.getByText(title, { exact: true }).first().waitFor();
       await overflow(width + " admin " + label);
+      if (["Services","Blogs","Testimonials","Jobs"].includes(label)) {
+        await page.getByRole("button",{name:label==="Jobs"?"Post Opening":"Add New",exact:true}).click();
+        const dialog=page.getByRole("dialog");
+        await dialog.waitFor();
+        await overflow(width+" admin edit dialog "+label);
+        await dialog.getByRole("button",{name:"Cancel",exact:true}).click();
+        await dialog.waitFor({state:"hidden"});
+      }
     }
     if (width < 900) await adminMenu.click();
     await page.getByRole("button", { name: "Logout", exact: true }).click();

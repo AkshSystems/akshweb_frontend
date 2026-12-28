@@ -79,7 +79,7 @@ export default function ViewContacts() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #1F2937' }}>
+      <Box sx={{ p: { xs: 1.5, sm: 3 }, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #dedfdd' }}>
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>Contacts ({items.length})</Typography>
         <Button 
           startIcon={<RefreshIcon sx={loading ? { animation: `${spin} 1s linear infinite` } : {}} />} 
@@ -87,11 +87,11 @@ export default function ViewContacts() {
           variant="outlined" 
           size="small"
           sx={{ 
-            borderColor: '#00D4FF', 
-            color: '#00D4FF', 
+            borderColor: '#d31920', 
+            color: '#d31920', 
             '&:hover': { 
-              borderColor: '#00B8DE', 
-              backgroundColor: 'rgba(0, 212, 255, 0.05)' 
+              borderColor: '#ae1017', 
+              backgroundColor: 'rgba(211, 25, 32, 0.05)' 
             } 
           }}
         >
@@ -104,21 +104,21 @@ export default function ViewContacts() {
           severity="info" 
           sx={{ 
             borderRadius: 2,
-            bgcolor: 'rgba(0, 212, 255, 0.08)',
-            color: '#00D4FF',
-            border: '1px solid rgba(0, 212, 255, 0.15)',
-            '& .MuiAlert-icon': { color: '#00D4FF' }
+            bgcolor: 'rgba(211, 25, 32, 0.08)',
+            color: '#d31920',
+            border: '1px solid rgba(211, 25, 32, 0.15)',
+            '& .MuiAlert-icon': { color: '#d31920' }
           }}
         >
           <strong>Auto-acknowledgement active.</strong> Branded receipts are sent instantly. Use the reply tool below for personalized follow-ups.
         </Alert>
       </Box>
 
-      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
+      {error && <Alert severity="error" sx={{ m: 2, borderRadius: 2, border: '1px solid #c51e25', backgroundColor: 'rgba(197, 30, 37, 0.05)', color: '#c51e25' }}>{error}</Alert>}
 
       <TableContainer sx={{ bgcolor: 'transparent', maxWidth: '100%', overflowX: 'auto' }}>
         <Table sx={{ minWidth: 650 }}>
-          <TableHead sx={{ bgcolor: '#0D1117' }}>
+          <TableHead sx={{ bgcolor: '#f7f6f3' }}>
             <TableRow>
               <TableCell>From</TableCell>
               <TableCell>Email</TableCell>
@@ -135,7 +135,7 @@ export default function ViewContacts() {
             ) : items.map((doc) => (
               <TableRow key={doc._id} hover>
                 <TableCell sx={{ fontWeight: 600, color: 'text.primary' }}>{doc.name}</TableCell>
-                <TableCell><Link href={`mailto:${doc.email}`} underline="hover" sx={{ color: '#00D4FF', '&:hover': { color: '#00B8DE' } }}>{doc.email}</Link></TableCell>
+                <TableCell><Link href={`mailto:${doc.email}`} underline="hover" sx={{ color: '#d31920', '&:hover': { color: '#ae1017' } }}>{doc.email}</Link></TableCell>
                 <TableCell sx={{ color: 'text.primary', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {doc.subject || '—'}
                 </TableCell>
@@ -145,7 +145,7 @@ export default function ViewContacts() {
                     <IconButton 
                       onClick={() => handleOpenView(doc)} 
                       size="small"
-                      sx={{ color: '#00D4FF', mr: 0.5, '&:hover': { backgroundColor: 'rgba(0, 212, 255, 0.08)' } }}
+                      sx={{ color: '#d31920', mr: 0.5, '&:hover': { backgroundColor: 'rgba(211, 25, 32, 0.08)' } }}
                     >
                       <ViewIcon fontSize="small" />
                     </IconButton>
@@ -154,7 +154,7 @@ export default function ViewContacts() {
                     <IconButton 
                       onClick={() => handleOpenReply(doc)} 
                       size="small" 
-                      sx={{ color: '#00D4FF', '&:hover': { backgroundColor: 'rgba(0, 212, 255, 0.08)' } }}
+                      sx={{ color: '#d31920', '&:hover': { backgroundColor: 'rgba(211, 25, 32, 0.08)' } }}
                     >
                       <ReplyIcon fontSize="small" />
                     </IconButton>
@@ -168,11 +168,11 @@ export default function ViewContacts() {
 
       {/* View Message Dialog */}
       <Dialog open={!!viewing} onClose={() => setViewing(null)} fullWidth maxWidth="sm">
-        <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Message from {viewing?.name}</span>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>{fmtDate(viewing?.createdAt)}</Typography>
         </DialogTitle>
-        <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+        <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
           <Stack spacing={2.5} sx={{ mt: 1 }}>
             <Box>
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>Subject</Typography>
@@ -182,9 +182,9 @@ export default function ViewContacts() {
               <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, display: 'block', mb: 0.5 }}>Message</Typography>
               <Typography variant="body2" sx={{ 
                 p: 2.5, 
-                bgcolor: '#0D1117', 
+                bgcolor: '#f7f6f3', 
                 borderRadius: 2, 
-                border: '1px solid #1F2937', 
+                border: '1px solid #dedfdd', 
                 whiteSpace: 'pre-wrap', 
                 wordBreak: 'break-all',
                 color: 'text.primary',
@@ -201,13 +201,13 @@ export default function ViewContacts() {
             )}
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-          <Button onClick={() => setViewing(null)} sx={{ color: '#6B7280' }}>Close</Button>
+        <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+          <Button onClick={() => setViewing(null)} sx={{ color: '#606773' }}>Close</Button>
           <Button 
             variant="contained" 
             startIcon={<ReplyIcon />} 
             onClick={() => handleOpenReply(viewing)}
-            sx={{ backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}
+            sx={{ backgroundColor: '#d31920', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#ae1017' } }}
           >
             Compose Reply
           </Button>
@@ -217,15 +217,15 @@ export default function ViewContacts() {
       {/* Reply Dialog */}
       <Dialog open={!!replying} onClose={() => setReplying(null)} fullWidth maxWidth="md">
         <form method="post" onSubmit={handleSendReply}>
-          <DialogTitle sx={{ bgcolor: '#0D1117', borderBottom: '1px solid #1F2937', fontWeight: 700 }}>
+          <DialogTitle sx={{ bgcolor: '#f7f6f3', borderBottom: '1px solid #dedfdd', fontWeight: 700 }}>
             Reply to {replying?.name}
           </DialogTitle>
-          <DialogContent sx={{ bgcolor: '#111827', pt: 3, pb: 3 }}>
+          <DialogContent sx={{ bgcolor: '#ffffff', pt: 3, pb: 3 }}>
             <Stack spacing={2.5} sx={{ mt: 1 }}>
               {sendResult === "success" && <Alert severity="success" icon={<SentIcon />} sx={{ borderRadius: 2 }}>Email transmission successful.</Alert>}
               {sendResult && sendResult !== "success" && <Alert severity="error" sx={{ borderRadius: 2 }}>{sendResult}</Alert>}
               
-              <Box sx={{ p: 2, bgcolor: '#0D1117', borderRadius: 2, borderLeft: '3px solid #00D4FF', borderTop: '1px solid #1F2937', borderRight: '1px solid #1F2937', borderBottom: '1px solid #1F2937', opacity: 0.85 }}>
+              <Box sx={{ p: 2, bgcolor: '#f7f6f3', borderRadius: 2, borderLeft: '3px solid #d31920', borderTop: '1px solid #dedfdd', borderRight: '1px solid #dedfdd', borderBottom: '1px solid #dedfdd', opacity: 0.85 }}>
                 <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1, fontWeight: 700, letterSpacing: '0.05em' }}>ORIGINAL MESSAGE</Typography>
                 <Typography variant="body2" sx={{ color: 'text.primary', whiteSpace: 'pre-wrap' }}>{replying?.message}</Typography>
               </Box>
@@ -244,9 +244,9 @@ export default function ViewContacts() {
               </Typography>
             </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: '#0D1117', borderTop: '1px solid #1F2937' }}>
-            <Button onClick={() => setReplying(null)} sx={{ color: '#6B7280' }}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={sending || sendResult === "success"} sx={{ backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}>
+          <DialogActions sx={{ p: 2, bgcolor: '#f7f6f3', borderTop: '1px solid #dedfdd' }}>
+            <Button onClick={() => setReplying(null)} sx={{ color: '#606773' }}>Cancel</Button>
+            <Button type="submit" variant="contained" disabled={sending || sendResult === "success"} sx={{ backgroundColor: '#d31920', color: '#ffffff', fontWeight: 700, '&:hover': { backgroundColor: '#ae1017' } }}>
               {sending ? <CircularProgress size={20} color="inherit" /> : "Send Email"}
             </Button>
           </DialogActions>
