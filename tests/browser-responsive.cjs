@@ -218,6 +218,16 @@ async function checkViewport(browser, width, height) {
     assert.equal(await securityVisual.getAttribute("aria-hidden"),"true");
     if(width>=900) assert.equal(await securityVisual.locator("div").first().evaluate(el=>getComputedStyle(el).animationName),"none","Reduced-motion preference disables the decorative animation");
     await overflow(width+" admin sign-in");
+    const nonce=await page.locator('meta[name="csp-nonce"]').getAttribute("content");
+    assert.match(nonce,/^[A-Za-z0-9+/]{22}==$/);
+    const styles=await page.locator('style[data-emotion]').evaluateAll(tags=>tags.map(t=>t.nonce));
+    assert.ok(styles.length>0 && styles.every(n=>n===nonce),"Emotion style tags must carry the document nonce");
+    const second=await page.request.get(base+"/admin");
+    assert.equal(second.status(),200);
+    const secondNonce=(await second.text()).match(/name="csp-nonce" content="([^"]+)"/)[1];
+    assert.notEqual(secondNonce,nonce,"Nonce must change for each response");
+    assert.ok(second.headers()["content-security-policy"].includes("'nonce-"+secondNonce+"'"));
+    assert.match(second.headers()["cache-control"],/no-store/);
     const adminPolicy=await page.evaluate(()=>performance.getEntriesByType("navigation")[0].name);
     assert.ok(adminPolicy.endsWith("/admin"),"Admin needs a new document for its scoped CSP");
     await page.getByLabel("Admin Email").fill("qa@example.com");

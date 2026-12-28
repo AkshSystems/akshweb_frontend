@@ -7,7 +7,8 @@ import { assertAuthEnv, config } from "./config.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFoundApi } from "./middleware/notFound.js";
 import { apiRouter } from "./routes/api.js";
-import { SITE_CSP, ADMIN_CSP, PUBLIC_ORIGIN, PRIVATE_CACHE, isAdminPath } from "./utils/siteHeaders.js";
+import { SITE_CSP, PUBLIC_ORIGIN, PRIVATE_CACHE, isAdminPath } from "./utils/siteHeaders.js";
+import { sendAdminDocument } from "./utils/adminDocument.js";
 import { sendContentSitemap } from "./routes/seoRoutes.js";
 
 const dist = fileURLToPath(new URL("../../dist/", import.meta.url));
@@ -16,7 +17,7 @@ export function createApp({ serveStatic = false } = {}) {
   assertAuthEnv();
   const app = express();
   app.disable("x-powered-by");
-  app.use((req,res,next)=>{res.set("X-Content-Type-Options","nosniff");res.set("X-Frame-Options","DENY");res.set("Referrer-Policy","strict-origin-when-cross-origin");res.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");res.set("Content-Security-Policy", isAdminPath(req.path) ? ADMIN_CSP : SITE_CSP);if(req.path.startsWith("/api/"))res.set("Cache-Control","no-store");else if(serveStatic){res.set("Access-Control-Allow-Origin", PUBLIC_ORIGIN);if(isAdminPath(req.path))res.set("Cache-Control",PRIVATE_CACHE);}next();});
+  app.use((req,res,next)=>{res.set("X-Content-Type-Options","nosniff");res.set("X-Frame-Options","DENY");res.set("Referrer-Policy","strict-origin-when-cross-origin");res.set("Permissions-Policy","camera=(), microphone=(), geolocation=()");res.set("Content-Security-Policy", SITE_CSP);if(req.path.startsWith("/api/"))res.set("Cache-Control","no-store");else if(serveStatic){res.set("Access-Control-Allow-Origin", PUBLIC_ORIGIN);if(isAdminPath(req.path))res.set("Cache-Control",PRIVATE_CACHE);}next();});
   app.use("/api", cors({
     origin: config.clientOrigin,
     credentials: true,
@@ -28,6 +29,7 @@ export function createApp({ serveStatic = false } = {}) {
   app.use("/api", apiRouter);
   app.use("/api", notFoundApi);
   if (serveStatic) {
+    app.get(["/admin", "/admin.html", "/admin/*"], sendAdminDocument);
     app.get("/sitemap-content.xml", sendContentSitemap);
     app.get("/home", (_req,res)=>res.redirect(308,"/"));
     app.get("/terms", (_req,res)=>res.redirect(308,"/terms-and-conditions"));

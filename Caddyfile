@@ -4,7 +4,7 @@
     X-Frame-Options DENY
     Referrer-Policy strict-origin-when-cross-origin
     Permissions-Policy "camera=(), microphone=(), geolocation=()"
-    Strict-Transport-Security "max-age=31536000"
+    Strict-Transport-Security "max-age=63072000"
   }
   encode zstd gzip
   reverse_proxy web:3001

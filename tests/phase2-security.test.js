@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SITE_CSP, ADMIN_CSP, PRIVATE_CACHE, PUBLIC_ORIGIN, isAdminPath } from "../backend/src/utils/siteHeaders.js";
+import { SITE_CSP, adminCsp, HSTS, PRIVATE_CACHE, PUBLIC_ORIGIN, isAdminPath } from "../backend/src/utils/siteHeaders.js";
 const config=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
 const header=(rule,key)=>rule.headers.find(h=>h.key.toLowerCase()===key.toLowerCase())?.value;
 test("Vercel and isolated server enforce identical CSP with strict JavaScript sources",()=>{
@@ -11,11 +11,19 @@ test("Vercel and isolated server enforce identical CSP with strict JavaScript so
     assert.equal(header(rule,"Content-Security-Policy-Report-Only"),undefined);
   }
   for(const source of ["/admin","/admin.html","/admin/:path*"]){
-    assert.equal(header(config.headers.find(x=>x.source===source),"Content-Security-Policy"),ADMIN_CSP);
+    assert.equal(header(config.headers.find(x=>x.source===source),"Content-Security-Policy"),undefined);
+    assert.ok(config.rewrites.some(x=>x.source===source && x.destination.includes("admin-document")));
   }
   assert.equal(header(config.headers.find(x=>x.source==="/:path*"),"Content-Security-Policy"),undefined);
   assert.ok(!SITE_CSP.includes("'unsafe-inline'"));
-  assert.ok(ADMIN_CSP.includes("style-src 'self' 'unsafe-inline'"));
+  const admin=Object.fromEntries(adminCsp("a".repeat(22)+"==").split(";").map(d=>d.trim().split(/\s+/)).map(([k,...v])=>[k,v]));
+  assert.deepEqual(admin["script-src"],["'self'"]);
+  assert.deepEqual(admin["connect-src"],["'self'"]);
+  assert.ok(admin["style-src-elem"].includes("'nonce-"+"a".repeat(22)+"=='"));
+  assert.ok(!admin["style-src"].includes("'unsafe-inline'"));
+  assert.deepEqual(admin["style-src-attr"],["'unsafe-inline'"]);
+  assert.throws(()=>adminCsp("invalid"));
+  assert.equal(header(config.headers.find(x=>x.source==="/:path*"),"Strict-Transport-Security"),HSTS);
   const directives=Object.fromEntries(SITE_CSP.split(";").map(d=>d.trim().split(/\s+/)).map(([k,...v])=>[k,v]));
   assert.deepEqual(directives["default-src"],["'self'"]);
   assert.deepEqual(directives["script-src-attr"],["'none'"]);

@@ -54,12 +54,18 @@ export const config = {
   mail: readMailConfig(),
 };
 
+export function isDeployed(env=process.env) {
+  return env.NODE_ENV === "production" || env.VERCEL === "1";
+}
+export function validJwtSecret(secret, deployed) {
+  return typeof secret === "string" && secret.trim() === secret && Buffer.byteLength(secret,"utf8") >= (deployed ? 32 : 16);
+}
 export function assertAuthEnv() {
   // An invalid MFA setup denies administrator access without taking public pages offline.
   if(config.security.database && !config.supabase.secretKey)throw new Error("Security storage requires server-only Supabase key");
-  if (!config.jwtSecret || config.jwtSecret.length < 16) {
+  if (!validJwtSecret(config.jwtSecret, isDeployed())) {
     throw new Error(
-      "JWT_SECRET must be set (recommended: at least 32 random characters)"
+      "JWT_SECRET must be at least 32 bytes in deployed environments (16 locally)"
     );
   }
   if (!config.supabase.url || (!config.supabase.secretKey && !config.supabase.publishableKey)) {

@@ -24,7 +24,7 @@ const template=await readFile(resolve(dist,"index.html"),"utf8");
   async function write(name,value){const path=resolve(dist,name);await mkdir(dirname(path),{recursive:true});await writeFile(path,value);}
   // The generic SPA shell has no homepage canonical or noindex metadata; dynamic routes set their own.
   await write("app-shell.html",html(pendingMeta("/")));
-  await write("admin.html",html(excluded("Admin access")));
+  await writeFile(resolve("dist-ssr/admin-shell.html"),html(excluded("Admin access")).replace("</head>","<!-- ADMIN_NONCE --></head>"));
   for(const path of STATIC_PATHS){
     const filename=path==="/"?"index.html":path.slice(1)+".html";
     await write(filename,html(staticMeta(path),renderPath(path),path));

@@ -1,8 +1,11 @@
+import { sendAdminDocument } from "../backend/src/utils/adminDocument.js";
+import { isAdminPath } from "../backend/src/utils/siteHeaders.js";
 import { createApp } from "../backend/src/app.js";
 
 let app;
 export default function handler(req, res) {
   const url = new URL(req.url, "http://localhost");
+  if (isAdminPath(url.pathname) || (["/api/index", "/api/index.js"].includes(url.pathname) && url.searchParams.get("__aksh_route") === "admin-document")) return sendAdminDocument(req,res);
   // Vercel's rewrite may present the original route or the function destination.
   if (url.pathname === "/sitemap-content.xml") {
     url.searchParams.delete("__aksh_route");
