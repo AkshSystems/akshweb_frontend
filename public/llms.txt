@@ -1,0 +1,42 @@
+# AKSH Systems
+
+> AKSH Systems Private Limited is an India-based IT consulting and engineering company offering custom software, web and mobile development, cloud services, cybersecurity, and AI automation.
+
+Registered office: Gopalganj, Bihar, India – 841428. AKSH Systems welcomes project enquiries from India and international markets, including the United States, United Kingdom, UAE, Canada and Australia. Engagement scope, pricing and timelines depend on the project. Consult the linked pages for current details and contact the company for a proposal.
+
+## Company and contact
+
+- [Home](https://akshsystems.com/): Company overview and capabilities.
+- [About AKSH Systems](https://akshsystems.com/about): Company identity, engineering approach and registered office information.
+- [International engagements](https://akshsystems.com/international): Remote collaboration and delivery considerations for international businesses.
+- [Contact](https://akshsystems.com/contact): Project enquiries and official contact details (contact@akshsystems.com; +91 9128461910).
+- [Careers](https://akshsystems.com/career): Career information and current opportunities.
+
+## Services
+
+- [All services](https://akshsystems.com/services): Overview of the six service capabilities.
+- [Custom software development](https://akshsystems.com/services/software-engineering): Business applications, portals, MVPs, modernization and API integrations.
+- [Web development](https://akshsystems.com/services/web-development): Corporate websites, e-commerce and responsive web applications.
+- [Mobile app development](https://akshsystems.com/services/mobile-app-development): Android and iOS applications, cross-platform engineering and backend integration.
+- [Cloud services](https://akshsystems.com/services/cloud-services): Cloud consulting, migration, infrastructure automation, CI/CD and monitoring.
+- [Cybersecurity](https://akshsystems.com/services/cybersecurity): Risk assessment, application security, access hardening and remediation planning.
+- [AI and automation](https://akshsystems.com/services/ai-automation): AI integration, business workflows, automation and human oversight.
+
+## Technical resources and insights
+
+- [Insights](https://akshsystems.com/blogs): Engineering articles and technical guides.
+- [Software project brief](https://akshsystems.com/resources/software-project-brief): Project scoping checklist and editable template.
+- [Custom software development proposal checklist](https://akshsystems.com/blogs/guides/custom-software-development-proposal-checklist): Compare scope, acceptance criteria, architecture, security and handover.
+- [Website redesign SEO migration checklist](https://akshsystems.com/blogs/guides/website-redesign-seo-migration-checklist): Plan a website redesign with search visibility in mind.
+- [Reliable contact form email with Node.js and Nodemailer](https://akshsystems.com/blogs/guides/reliable-contact-form-email-nodejs-nodemailer): Technical guidance for reliable contact form handling and email delivery.
+- [React and Node.js CI/CD with Vercel previews](https://akshsystems.com/blogs/guides/react-node-cicd-vercel-preview): Preview deployments, validation and release workflow.
+
+## Policies
+
+- [Terms and conditions](https://akshsystems.com/terms-and-conditions): Website and service engagement terms.
+- [Privacy and company policies](https://akshsystems.com/policies): Privacy and data handling information.
+
+## Optional
+
+- [Static sitemap](https://akshsystems.com/sitemap.xml): Canonical public website pages.
+- [Dynamic content sitemap](https://akshsystems.com/sitemap-content.xml): Published database-backed articles and open job listings when available.
