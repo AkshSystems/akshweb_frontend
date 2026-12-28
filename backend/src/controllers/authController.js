@@ -2,7 +2,8 @@ import bcrypt from "bcrypt";
 import { supabase } from "../db/supabase.js";
 import { config } from "../config.js";
 import { signAdminToken } from "../utils/token.js";
-import { cookieOptions,SESSION_COOKIE,SESSION_SECONDS,newSessionId,matchTotp,decodeBase32 } from "../utils/security.js";
+import { cookieOptions,SESSION_COOKIE,SESSION_SECONDS,newSessionId,matchTotp } from "../utils/security.js";
+import { requiresAdminMfa, adminTotpSecret } from "../utils/adminMfa.js";
 import { takeLimit,recordSecurity,createSession,revokeSession,claimTotp } from "../utils/securityStore.js";
 
 const secure=()=>config.nodeEnv==="production"||process.env.VERCEL==="1";
@@ -19,19 +20,20 @@ export async function login(req,res){
   // Work is performed even for non-existent accounts.
   const valid=admin?await bcrypt.compare(password,admin.password_hash):await bcrypt.hash(password,12).then(()=>false);
   if(!valid){await recordSecurity("login_failed");return invalid(res);}
-  if(config.security.totpSecrets){
+  const mfaRequired=requiresAdminMfa();
+  if(mfaRequired){
     let secret;
-    try{const map=JSON.parse(config.security.totpSecrets);secret=Object.hasOwn(map,email)?map[email]:null;decodeBase32(secret);}catch{await recordSecurity("mfa_setup_required",admin.id);return res.status(503).json({error:"Administrator verification setup is required"});}
+    try{secret=adminTotpSecret(email);}catch{await recordSecurity("mfa_setup_required",admin.id);return res.status(503).json({error:"Administrator verification setup is required"});}
     if(!req.body.otp)return res.status(401).json({error:"Enter your authenticator code",mfaRequired:true});
     const step=matchTotp(secret,req.body.otp);
     if(step===null||!await claimTotp(admin.id,step)){await recordSecurity("mfa_failed",admin.id);return invalid(res);}
   }
   const sid=newSessionId();
   await createSession(sid,admin.id,new Date(Date.now()+SESSION_SECONDS*1000).toISOString());
-  const token=signAdminToken(admin.id,sid,Boolean(config.security.totpSecrets));
+  const token=signAdminToken(admin.id,sid,mfaRequired);
   await recordSecurity("login_success",admin.id);
   res.cookie(SESSION_COOKIE,token,cookieOptions(secure()));
-  res.status(200).json({expiresIn:SESSION_SECONDS,admin:{id:admin.id,_id:admin.id,email:admin.email,name:admin.name}});
+  res.status(200).json({expiresIn:SESSION_SECONDS,admin:{id:admin.id,_id:admin.id,email:admin.email,name:admin.name,mfaVerified:mfaRequired}});
 }
 export function me(req,res){res.status(200).json({admin:req.admin});}
 export async function logout(req,res){

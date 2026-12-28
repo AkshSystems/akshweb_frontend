@@ -55,7 +55,7 @@ export const config = {
 };
 
 export function assertAuthEnv() {
-  if(config.security.totpSecrets && !config.security.database)throw new Error("MFA requires SECURITY_DB_ENABLED");
+  // An invalid MFA setup denies administrator access without taking public pages offline.
   if(config.security.database && !config.supabase.secretKey)throw new Error("Security storage requires server-only Supabase key");
   if (!config.jwtSecret || config.jwtSecret.length < 16) {
     throw new Error(
