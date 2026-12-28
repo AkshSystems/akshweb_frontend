@@ -38,6 +38,8 @@ test("RFC 6238 SHA-1 test vector reduced to six digits",()=>{
 test("Turnstile verifies the action and hostname and rejects missing tokens",async()=>{
   const {validateTurnstile}=await import("../backend/src/middleware/publicFormSecurity.js");
   const options={secret:"test",token:"fixture",hosts:["example.com"],action:"contact"};
+  assert.equal(await validateTurnstile({...options,secret:"",required:true}),false);
+  assert.equal(await validateTurnstile({...options,secret:"",required:false}),true);
   assert.equal(await validateTurnstile({...options,token:""}),false);
   const response=async result=>validateTurnstile({...options,fetcher:async()=>Response.json(result)});
   assert.equal(await response({success:true,hostname:"example.com",action:"contact"}),true);
@@ -106,4 +108,27 @@ test("enabling MFA invalidates legacy password-only sessions and preserves verif
     const verified=signAdminToken("fixture-admin","fixture-mfa-session",true);
     assert.equal(verifyAdminToken(verified).mfa,true);
   } finally {config.security.totpSecrets=previous;}
+});
+
+test("deployed JWT secret has stricter byte minimum",async()=>{
+  const {validJwtSecret,isDeployed}=await import("../backend/src/config.js");
+  assert.equal(validJwtSecret("a".repeat(16),false),true);
+  assert.equal(validJwtSecret("a".repeat(31),true),false);
+  assert.equal(validJwtSecret("a".repeat(32),true),true);
+  assert.equal(validJwtSecret(" ".repeat(32),true),false);
+  assert.equal(isDeployed({VERCEL:"1"}),true);
+  assert.equal(isDeployed({NODE_ENV:"production"}),true);
+  assert.equal(isDeployed({NODE_ENV:"development"}),false);
+});
+
+test("missing Turnstile configuration refuses deployed form submissions before database or mail",async()=>{
+  const {botCheck}=await import("../backend/src/middleware/publicFormSecurity.js");
+  const prev=process.env.VERCEL;
+  process.env.VERCEL="1";
+  try {
+    let status,body,continued=false;
+    const res={status(n){status=n;return this;},json(value){body=value;return this;}};
+    await botCheck("contact")({body:{}},res,()=>{continued=true;});
+    assert.equal(status,503);assert.match(body.error,/temporarily unavailable/);assert.equal(continued,false);
+  } finally { if(prev===undefined)delete process.env.VERCEL;else process.env.VERCEL=prev; }
 });

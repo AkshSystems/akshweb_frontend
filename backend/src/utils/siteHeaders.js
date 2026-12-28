@@ -1,5 +1,5 @@
 // Keep these policies aligned with vercel.json. Public pages use external CSS.
-// Only the isolated admin document needs runtime MUI/Emotion styles.
+// The admin document uses a separate, per-response style nonce.
 export const SITE_CSP = [
   "default-src 'self'",
   "script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com",
@@ -17,7 +17,20 @@ export const SITE_CSP = [
   "frame-ancestors 'none'",
   "form-action 'self'",
 ].join("; ");
-export const ADMIN_CSP = SITE_CSP.replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
+export function adminCsp(nonce) {
+  if (!/^[A-Za-z0-9+/]{22}==$/.test(nonce)) throw new Error("Invalid CSP nonce");
+  return [
+    "default-src 'self'", "script-src 'self'", "script-src-attr 'none'",
+    "style-src 'self' https://fonts.googleapis.com",
+    `style-src-elem 'self' 'nonce-${nonce}' https://fonts.googleapis.com`,
+    // MUI dialog transitions, ripple effects and dynamic dimensions need attributes.
+    "style-src-attr 'unsafe-inline'", "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' https://akshsystems.com https://www.akshsystems.com https://lthkiaxmygpcwdzakugp.supabase.co data:",
+    "connect-src 'self'", "frame-src 'none'", "worker-src 'self'", "media-src 'self'",
+    "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self'",
+  ].join("; ");
+}
+export const HSTS = "max-age=63072000";
 export const PUBLIC_ORIGIN = "https://akshsystems.com";
 export const PRIVATE_CACHE = "private, no-store, max-age=0, must-revalidate";
 export function isAdminPath(path) {

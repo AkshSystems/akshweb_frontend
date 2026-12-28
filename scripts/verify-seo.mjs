@@ -20,7 +20,10 @@ for(const path of STATIC_PATHS){
   if(path.startsWith("/services/")) { assert.match(html,/id="svc-buyer-guide"/,path+" buyer guide"); assert.match(html,/What to prepare before a consultation/,path+" useful content"); }
   if(path==="/about") assert.match(html,/id="company-information"/);
 }
-assert.match(read("admin.html"),/noindex/);
+const adminShell=readFileSync("dist-ssr/admin-shell.html","utf8");
+assert.match(adminShell,/noindex/);
+assert.match(adminShell,/<!-- ADMIN_NONCE -->/);
+assert.ok(!existsSync("dist/admin.html"),"admin must not be served from static assets");
 assert.match(read("404.html"),/noindex/);
 assert.doesNotMatch(read("app-shell.html"),/rel="canonical"|name="robots"/);
 assert.doesNotMatch(sitemap,/\/admin|\/app-shell|\/404/);
