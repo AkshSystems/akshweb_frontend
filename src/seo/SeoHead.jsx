@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { dynamicRoute, normalizePath, staticMeta } from "./metadata.js";
+import { dynamicRoute, normalizePath, staticMeta, SEARCH_SITE_NAME } from "./metadata.js";
 
 export function SeoHead({ data }) {
   useEffect(() => {
@@ -19,7 +19,7 @@ export function SeoHead({ data }) {
     meta("property","og:type",data.type);
     meta("property","og:url",data.canonical);
     meta("property","og:image",data.image);
-    meta("property","og:site_name","AKSH Systems");
+    meta("property","og:site_name",SEARCH_SITE_NAME);
     meta("name","twitter:card","summary_large_image");
     meta("name","twitter:title",data.title);
     meta("name","twitter:description",data.description);

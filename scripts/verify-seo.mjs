@@ -4,6 +4,19 @@ import { STATIC_PATHS,SITE,staticMeta } from "../src/seo/metadata.js";
 import { editorialArticles, editorialPath } from "../src/content/editorialArticles.js";
 const read=p=>readFileSync("dist/"+p,"utf8");
 const sitemap=read("sitemap.xml");
+// Check the exact site-name preference and the real favicon in crawlable HTML.
+const home=read("index.html");
+const homeSchema=JSON.parse(home.match(/<script id="aksh-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+const websites=homeSchema["@graph"].filter(node=>node["@type"]==="WebSite");
+assert.equal(websites.length,1,"one homepage WebSite entity");
+assert.equal(websites[0].name,"Aksh Systems");
+assert.equal(websites[0].url,SITE+"/");
+assert.ok(home.includes('property="og:site_name" content="Aksh Systems"'));
+assert.ok(home.includes('rel="icon" type="image/png" sizes="96x96" href="/aksh-favicon.png"'));
+const favicon=readFileSync("dist/aksh-favicon.png");
+assert.equal(favicon.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+assert.equal(favicon.readUInt32BE(16),96);
+assert.equal(favicon.readUInt32BE(20),96);
 for(const path of STATIC_PATHS){
   const html=read(path==="/"?"index.html":path.slice(1)+".html");
   assert.ok(html.includes('<link rel="canonical" href="'+SITE+path+'"/>'),path+" canonical");

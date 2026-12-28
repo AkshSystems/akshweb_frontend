@@ -5,6 +5,8 @@ import { editorialArticles, editorialPath } from "../content/editorialArticles.j
 
 export const SITE = "https://akshsystems.com";
 export const BRAND = "AKSH Systems";
+// Google search-result site name; page titles and legal branding stay unchanged.
+export const SEARCH_SITE_NAME = "Aksh Systems";
 export const LEGAL_NAME = "AKSH Systems Private Limited";
 const SOCIAL_IMAGE = SITE + "/seo-cover.webp";
 const organization = {
@@ -17,7 +19,7 @@ const organization = {
   sameAs: ["https://www.linkedin.com/company/akshsystems/", "https://www.instagram.com/akshsystems/"],
   address: { "@type": "PostalAddress", addressLocality: "Gopalganj", addressRegion: "Bihar", postalCode: "841428", addressCountry: "IN" },
 };
-const website = { "@type": "WebSite", "@id": SITE + "/#website", name: BRAND, url: SITE + "/", publisher: { "@id": organization["@id"] }, inLanguage: "en" };
+const website = { "@type": "WebSite", "@id": SITE + "/#website", name: SEARCH_SITE_NAME, alternateName: BRAND, url: SITE + "/", publisher: { "@id": organization["@id"] }, inLanguage: "en" };
 const serviceMeta = {
   "software-engineering": ["Custom Software Development Company in India", "India-based custom software development for business applications, portals, MVPs, legacy modernization and API integrations. Discuss your requirements."],
   "web-development": ["Web Development Company in India", "Professional corporate website design, e-commerce development and responsive web applications for businesses in India and internationally."],
