@@ -13,6 +13,7 @@ const denied = r => [401, 403].includes(r.status);
 await probe('Health', '/api/health', {}, r => r.status === 200);
 await probe('Anonymous contact records denied', '/api/contacts', {}, denied);
 await probe('Anonymous admin identity denied', '/api/auth/me', {}, denied);
+await probe('Anonymous monitoring data denied', '/api/admin/monitoring', {headers:{'X-Aksh-Request':'1'}}, denied);
 await probe('Anonymous logout denied', '/api/auth/logout', {method:'POST'}, denied);
 let csrfHeaders = {};
 await probe('Signed CSRF token issued with private cookie', '/api/csrf', {headers:{'X-Aksh-Request':'1'}}, async r => {

@@ -43,8 +43,9 @@ async function checkViewport(browser, width, height) {
     if (p === "/api/jobs") return send([job, { ...job, id: "closed", _id: "closed", title: "Closed fixture", is_open: false }]);
     if (p === "/api/jobs/" + jobId) return send(job);
     if (p === "/api/testimonials") return send([]);
-    if (p === "/api/auth/login") {adminSignedIn=req.postDataJSON().password === "fixture-only";return adminSignedIn?send({admin}):send({error:"Invalid credentials"},401);}
+    if (p === "/api/auth/login") {adminSignedIn=req.postDataJSON().password === "fixture-only" && req.postDataJSON().otp === "123456";return adminSignedIn?send({admin}):send({error:"Invalid credentials"},401);}
     if (p === "/api/auth/logout") {adminSignedIn=false;return route.fulfill({status:204});}
+    if (p === "/api/admin/monitoring") return adminSignedIn ? send({checkedAt:new Date().toISOString(),api:{status:"reachable"},database:{status:"reachable",latencyMs:24},email:{configured:true,delivery:"not_tested"},turnstile:{configured:true},security:{mfaRequired:true,mfaVerified:true,persistentSessions:true,activeSessions:1,failedAttempts24h:2,successfulLogins24h:3,events:[{event:"login_success",createdAt:new Date().toISOString()}]}}) : send({error:"Authentication required"},401);
     if (p === "/api/auth/me") return adminSignedIn?send({ admin }):send({error:"Authentication required"},401);
     if (p === "/api/contacts" && method === "POST") {
       contacts.push(req.postDataJSON());
@@ -214,11 +215,15 @@ async function checkViewport(browser, width, height) {
     assert.ok(adminPolicy.endsWith("/admin"),"Admin needs a new document for its scoped CSP");
     await page.getByLabel("Admin Email").fill("qa@example.com");
     await page.getByLabel("Secret Key").fill("fixture-only");
+    assert.equal(await page.getByRole("button", { name: "Access Dashboard" }).isDisabled(),true);
+    await page.getByLabel("Authenticator code").fill("123456");
     await page.getByRole("button", { name: "Access Dashboard" }).click();
-    await page.getByText("Manage Services", { exact: true }).first().waitFor();
-    await overflow(width + " admin services");
+    await page.getByText("Monitoring Dashboard", { exact: true }).first().waitFor();
+    await page.getByText("Successful sign-in", {exact:true}).waitFor();
+    await page.getByRole("button",{name:"Refresh now"}).click();
+    await overflow(width + " admin monitoring");
     const adminMenu = page.getByRole("button", { name: "Open admin navigation" });
-    for (const [label, title] of [["Blogs", "Manage Blogs"], ["Testimonials", "Manage Testimonials"], ["Jobs", "Manage Jobs"], ["Contacts", "Contact Submissions"], ["Applications", "Job Applications"]]) {
+    for (const [label, title] of [["Services","Manage Services"],["Blogs", "Manage Blogs"], ["Testimonials", "Manage Testimonials"], ["Jobs", "Manage Jobs"], ["Contacts", "Contact Submissions"], ["Applications", "Job Applications"]]) {
       if (width < 900) await adminMenu.click();
       await page.getByRole("button", { name: label, exact: true }).click();
       await page.getByText(title, { exact: true }).first().waitFor();

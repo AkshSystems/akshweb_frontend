@@ -2,6 +2,7 @@ import { supabase } from "../db/supabase.js";
 import { verifyAdminToken } from "../utils/token.js";
 import { cookieToken,safeMethod,verifyRequest } from "../utils/security.js";
 import { verifyCsrf } from "../utils/csrf.js";
+import { requiresAdminMfa, adminTotpSecret } from "../utils/adminMfa.js";
 import { checkSession,recordSecurity } from "../utils/securityStore.js";
 
 export async function authenticateAdmin(req,res,next){
@@ -17,7 +18,10 @@ export async function authenticateAdmin(req,res,next){
   if(!await checkSession(payload.jti,payload.sub))return res.status(401).json({error:"Invalid or expired session"});
   const {data:admin,error}=await supabase.from("admins").select("id, email, name").eq("id",payload.sub).maybeSingle();
   if(error||!admin)return res.status(401).json({error:"Invalid or expired session"});
-  req.admin={id:admin.id,_id:admin.id,email:admin.email,name:admin.name};
+  if(requiresAdminMfa()){
+    try{adminTotpSecret(admin.email);}catch{return res.status(401).json({error:"Administrator verification setup required"});}
+  }
+  req.admin={id:admin.id,_id:admin.id,email:admin.email,name:admin.name,mfaVerified:payload.mfa===true};
   req.sessionId=payload.jti;
   if(!safeMethod(req.method))await recordSecurity("admin_write_attempt",admin.id);
   next();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { 
   Box, Drawer, List, ListItem, ListItemButton, ListItemIcon, ListItemText, 
   AppBar, Toolbar, Typography, Button, Container, Paper, 
@@ -7,9 +7,10 @@ import {
 } from "@mui/material";
 import { 
   Settings, PostAdd, Comment, Work, ContactMail, Logout, 
-  AccountCircle, AssignmentInd, Menu as MenuIcon
+  AccountCircle, AssignmentInd, MonitorHeart, Menu as MenuIcon
 } from "@mui/icons-material";
 import { api } from "../services/api.js";
+import MonitoringDashboard from "./admin/MonitoringDashboard.jsx";
 import ManageServices from "./admin/ManageServices.jsx";
 import ManageBlogs from "./admin/ManageBlogs.jsx";
 import ManageTestimonials from "./admin/ManageTestimonials.jsx";
@@ -20,6 +21,7 @@ import ViewApplications from "./admin/ViewApplications.jsx";
 const drawerWidth = 220;
 
 const NAV = [
+  { key: "monitoring", label: "Monitoring", icon: <MonitorHeart /> },
   { key: "services",     label: "Services",      icon: <Settings /> },
   { key: "blogs",        label: "Blogs",          icon: <PostAdd /> },
   { key: "testimonials", label: "Testimonials",   icon: <Comment /> },
@@ -29,6 +31,7 @@ const NAV = [
 ];
 
 const SECTION_TITLES = {
+  monitoring: "Monitoring Dashboard",
   services: "Manage Services",
   blogs: "Manage Blogs",
   testimonials: "Manage Testimonials",
@@ -203,7 +206,6 @@ function LoginScreen({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp,setOtp]=useState("");
-  const [mfaRequired,setMfaRequired]=useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -215,7 +217,7 @@ function LoginScreen({ onLogin }) {
       const { data } = await api.post("/auth/login", { email: email.trim(), password, ...(otp?{otp}:{}) });
       onLogin(data.admin);
     } catch (err) {
-      if(err.response?.data?.mfaRequired)setMfaRequired(true);
+      setOtp("");
       setError(err.response?.data?.error || err.message || "Login failed.");
     } finally {
       setLoading(false);
@@ -243,19 +245,19 @@ function LoginScreen({ onLogin }) {
           {error && <Alert severity="error" sx={{ mb: 3, borderRadius: 2, border: '1px solid #FF2D2D', backgroundColor: 'rgba(255, 45, 45, 0.05)', color: '#FF2D2D' }}>{error}</Alert>}
           <Box component="form" method="post" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
             <TextField 
-              fullWidth label="Admin Email" type="email" required 
+              fullWidth label="Admin Email" type="email" autoComplete="username" required 
               variant="filled"
               value={email} onChange={e => setEmail(e.target.value)}
             />
             <TextField 
-              fullWidth label="Secret Key" type="password" required 
+              fullWidth label="Secret Key" type="password" autoComplete="current-password" required 
               variant="filled"
               value={password} onChange={e => setPassword(e.target.value)}
             />
-            {mfaRequired&&<TextField fullWidth label="Authenticator code" required value={otp} onChange={e=>setOtp(e.target.value)} inputProps={{inputMode:"numeric",maxLength:6,autoComplete:"one-time-code"}} variant="filled"/>}
+            <TextField fullWidth label="Authenticator code" required value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,"").slice(0,6))} inputProps={{inputMode:"numeric",maxLength:6,pattern:"[0-9]{6}",autoComplete:"one-time-code"}} helperText="Enter the 6-digit code from your authenticator app." variant="filled"/>
             <Button 
               fullWidth variant="contained" type="submit" size="large" 
-              disabled={loading} sx={{ mt: 2, height: 50, fontSize: '0.9rem', backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}
+              disabled={loading || otp.length !== 6} sx={{ mt: 2, height: 50, fontSize: '0.9rem', backgroundColor: '#00D4FF', color: '#080B12', fontWeight: 700, '&:hover': { backgroundColor: '#00B8DE' } }}
             >
               {loading ? <CircularProgress size={24} color="inherit" /> : "Access Dashboard"}
             </Button>
@@ -268,9 +270,10 @@ function LoginScreen({ onLogin }) {
 
 export default function AdminDashboardPage() {
   const [admin, setAdmin] = useState(null);
+  const expireSession=useCallback(()=>setAdmin(null),[]);
   const [checking,setChecking]=useState(true);
   const [logoutError,setLogoutError]=useState("");
-  const [section, setSection] = useState("services");
+  const [section, setSection] = useState("monitoring");
   const compact = useMediaQuery(theme.breakpoints.down("md"));
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { if (!compact) setMenuOpen(false); }, [compact]);
@@ -425,6 +428,7 @@ export default function AdminDashboardPage() {
               </Typography>
             </Box>
             <Paper elevation={0} sx={{ p: 0, borderRadius: '12px', minWidth: 0, maxWidth: '100%', overflow: 'hidden', bgcolor: '#111827', border: '1px solid #1F2937', flexGrow: 1 }}>
+              {section === "monitoring" && <MonitoringDashboard onSessionExpired={expireSession} />}
               {section === "services"     && <ManageServices />}
               {section === "blogs"        && <ManageBlogs />}
               {section === "testimonials" && <ManageTestimonials />}
