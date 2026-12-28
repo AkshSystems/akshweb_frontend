@@ -219,7 +219,16 @@ async function checkViewport(browser, width, height) {
     await page.getByLabel("Password").fill("fixture-only");
     assert.equal(await page.getByRole("button", { name: "Access Dashboard" }).isDisabled(),true);
     await page.getByLabel("Authenticator code").fill("123456");
-    assert.equal(await page.getByRole("button",{name:"Access Dashboard"}).evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(211, 25, 32)");
+    const accessButton=page.getByRole("button",{name:"Access Dashboard"});
+    await accessButton.locator("xpath=self::button[not(@disabled)]").waitFor();
+    // The disabled style may persist for a frame while React/MUI updates.
+    let accessColor;
+    for(let attempt=0;attempt<40;attempt++) {
+      accessColor=await accessButton.evaluate(el=>getComputedStyle(el).backgroundColor);
+      if(accessColor==="rgb(211, 25, 32)")break;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    assert.equal(accessColor,"rgb(211, 25, 32)");
     await page.getByRole("button", { name: "Access Dashboard" }).click();
     await page.getByText("Monitoring Dashboard", { exact: true }).first().waitFor();
     await page.getByText("Successful sign-in", {exact:true}).waitFor();
